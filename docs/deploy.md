@@ -76,13 +76,16 @@ the outputs, builds with content-hashed filenames, and syncs to S3.
 terraform -chdir=terraform destroy -auto-approve
 ```
 
-## CI (GitHub Actions) — optional
+## CI (GitHub Actions) — deliberately not used
 
-To run the deploy on every push, add a workflow that: (1) checks out the repo,
-(2) installs Node + Terraform + AWS CLI, (3) runs `terraform apply`, (4) builds
-+ syncs (same steps as `deploy.sh`). It needs `AWS_ACCESS_KEY_ID` /
-`AWS_SECRET_ACCESS_KEY` (or OIDC role assumption) as **GitHub secrets** for the
-`mf-demo` profile — not committed here.
+The repo is **public**, so deployment is kept **manual** (`./deploy.sh`) to avoid
+the credential-exposure risk of CI on a public repo. If CI is ever added, use
+**OIDC** + a **least-privilege role** + a **push-to-`main`-only** trigger (never
+`pull_request` from forks, never `pull_request_target`).
+
+For reference, a workflow would: (1) check out the repo, (2) install Node +
+Terraform + AWS CLI, (3) run `terraform apply`, (4) build + sync (same steps as
+`deploy.sh`) — authenticated via OIDC.
 
 ## The webpack gotchas this workflow depends on
 

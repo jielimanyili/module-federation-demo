@@ -1,0 +1,100 @@
+import React, { lazy, Suspense } from 'react';
+import { BrowserRouter, Routes, Route, Link } from 'react-router-dom';
+import ErrorBoundary from './ErrorBoundary';
+import useRemoteHealth from './useRemoteHealth';
+
+const REMOTES = [
+  { name: 'remoteA', url: process.env.REMOTE_A_ENTRY },
+  { name: 'remoteB', url: process.env.REMOTE_B_ENTRY },
+];
+
+// Lazily load remote modules at runtime. This triggers the network fetch of
+// each remote's remoteEntry.js and then the exposed component.
+const RemoteButton = lazy(() => import('remoteA/Button'));
+const RemotePanel = lazy(() => import('remoteB/Panel'));
+
+// Every remote is wrapped in Suspense (async load) + an ErrorBoundary (failure).
+function Remote({ children }) {
+  return (
+    <ErrorBoundary fallback={<div style={{ color: 'crimson' }}>Remote failed to load.</div>}>
+      <Suspense fallback={<div>Loading remote…</div>}>{children}</Suspense>
+    </ErrorBoundary>
+  );
+}
+
+function statusLabel(status) {
+  if (status === 'checking') return 'checking…';
+  if (status === 'down') return 'down';
+  return '';
+}
+
+function Home() {
+  return (
+    <div>
+      <h2>Home</h2>
+      <p>Both remotes, loaded at runtime from separate origins:</p>
+      <Remote>
+        <RemoteButton label="Button from remote-a" onClick={() => console.log('clicked')} />
+      </Remote>
+      <Remote>
+        <RemotePanel title="Panel from remote-b" />
+      </Remote>
+    </div>
+  );
+}
+
+export default function App() {
+  const health = useRemoteHealth(REMOTES);
+
+  const links = [
+    { to: '/a', name: 'remoteA', label: 'Remote A' },
+    { to: '/b', name: 'remoteB', label: 'Remote B' },
+  ];
+
+  return (
+    <BrowserRouter>
+      <nav style={{ padding: 8, borderBottom: '1px solid #ccc' }}>
+        <Link to="/">Home</Link>
+        {links.map((l) => {
+          const s = health[l.name];
+          const ok = s === 'ok';
+          return (
+            <React.Fragment key={l.to}>
+              {' | '}
+              <Link
+                to={l.to}
+                onClick={(e) => !ok && e.preventDefault()}
+                style={{ opacity: ok ? 1 : 0.45, pointerEvents: ok ? 'auto' : 'none' }}
+              >
+                {l.label}
+                {s !== 'ok' ? ` (${statusLabel(s)})` : ''}
+              </Link>
+            </React.Fragment>
+          );
+        })}
+      </nav>
+      <main style={{ padding: 16 }}>
+        <Routes>
+          {/* Deep links mount a remote per route — see DESIGN.md §3. */}
+          <Route path="/" element={<Home />} />
+          <Route
+            path="/a"
+            element={
+              <Remote>
+                <RemoteButton label="Deep-linked remote-a" />
+              </Remote>
+            }
+          />
+          <Route
+            path="/b"
+            element={
+              <Remote>
+                <RemotePanel title="Deep-linked remote-b" />
+              </Remote>
+            }
+          />
+        </Routes>
+      </main>
+    </BrowserRouter>
+  );
+}

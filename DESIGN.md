@@ -1,0 +1,138 @@
+# DESIGN — Module Federation Reference
+
+## Goals
+
+- Prove the full MF setup: host + 2 remotes, cross-origin, deployed.
+- Demonstrate the *production* considerations, not just the happy path:
+  deep-linking, pitfalls, state management, and version skew (documented §2).
+
+## Non-goals
+
+- Not a real product — a reference for how I'd set up and reason about MF.
+- Not a framework comparison (single-spa, qiankun, Piral, etc. are out of scope).
+
+## Alternatives considered
+
+| Option | Chosen? | Rationale |
+|---|---|---|
+| **Webpack 5 Module Federation** | ✅ | Native, framework-agnostic, runtime composition, no extra framework. |
+| single-spa / qiankun | ❌ | Adds a framework on top; MF gives the same runtime composition directly. |
+| iframes | ❌ | Simplest, but kills shared UI, routing, and a11y across boundaries. |
+| Vercel (3 projects) | ❌ | Faster to stand up, but S3+CloudFront demonstrates the AWS deploy path this repo exists to show. |
+| **AWS S3 + CloudFront + Terraform** | ✅ | Matches a real "modernize to AWS" story; reuses the IaC pattern. |
+
+## 1. Host + 2 remotes
+
+Two remotes prove **composition of independently-deployed apps** — the actual
+micro-frontends value. One remote would read as a toy. (The live demo runs a
+single React version; version skew is analyzed in §2 but not deployed.)
+
+## 2. Version skew (remote's React ≠ host's React) — documented, not deployed
+
+The #1 real MF failure. **Note:** the live demo keeps all three apps on React 19 —
+a remote on a different React major + `eager: true` + `singleton` can load two
+React instances and break hooks at runtime. This section documents the analysis.
+
+The config that enforces a version range:
+
+```js
+shared: {
+  react: { singleton: true, requiredVersion: '^19.0.0' },
+  'react-dom': { singleton: true, requiredVersion: '^19.0.0' },
+}
+```
+
+Three outcomes, depending on config:
+
+| Config | Behavior when remote is React 18, host is 19 |
+|---|---|
+| `singleton: true` (no strict) | Host's React 19 wins; remote reuses it; Webpack logs a version warning. |
+| `singleton: true, strictVersion: true` | Build throws — fails fast instead of silently mismatching. |
+| no `singleton` | Two React copies load → "invalid hook call" / broken context. |
+
+## 3. Deep-linking
+
+MF provides **no routing**. Deep-linking into a remote's route requires one of:
+
+1. **Host-owned route manifest** — the host's router knows remote routes and
+   mounts the right remote per URL.
+2. **Remote-owned router** — each remote mounts its own router under a base path
+   (e.g. `/remote-a/*`), and the host delegates that path to it.
+
+**Pitfall:** without a shared routing layer, deep links 404 on refresh — the host
+serves `/` for everything and doesn't know the remote's route.
+
+## 4. Pitfalls
+
+1. **Version skew / "two Reacts"** — solve with `singleton` (see §2).
+2. **No shared state** — each app owns its own (see §5).
+3. **CSS collisions** — style leakage across apps; scoped styles / CSS Modules.
+4. **Runtime blast radius** — a downed `remoteEntry.js` breaks the host → error boundaries.
+5. **Async loading UX** — `Suspense` + loading/error states.
+6. **Bundle duplication** — wrong `shared` config bundles React twice.
+7. **Contract drift** — a remote renaming an export breaks the host (no compile-time check).
+8. **TypeScript types aren't federated** — needs `@module-federation/typescript`.
+9. **Security/trust** — loading code from another origin at runtime is a trust boundary.
+
+## 5. State management between host and remotes
+
+MF shares **no state by default**. In order of preference:
+
+1. **Isolate state per app** — each micro-frontend owns its own state.
+2. **Props** — the host passes data into the exposed component.
+3. **Browser `CustomEvent`s** — for cross-app notifications.
+4. **URL / query params** — for shareable, bookmarkable state.
+5. *(Avoid)* a shared Redux/Zustand store via `shared` — works, but reintroduces
+   the coupling MF was meant to remove.
+
+The demo shows #1 and #2 (props into remotes + a `CustomEvent` example).
+
+## 6. remoteEntry.js caching & deployment patterns
+
+### The problem
+
+`remoteEntry.js` has a **fixed name** (the host's webpack config references
+`remoteA@…/remoteEntry.js`), but its **content changes every deploy**. Same URL
++ new content = stale cache. Every other file is content-hashed and immutable —
+`remoteEntry.js` (and `index.html`) are the only mutable files.
+
+### Two-tier cache (implemented in `terraform/main.tf`)
+
+| File | Treatment |
+|---|---|
+| `remoteEntry.js` | `Cache-Control: no-cache` + CloudFront cache policy TTL 0 |
+| `index.html` | `Cache-Control: no-cache` + CloudFront cache policy TTL 0 |
+| `main.<hash>.js` + chunks | immutable (content-hashed URLs, default TTL) |
+
+### Advanced pattern 1 — versioned remote URLs
+
+Deploy each remote under a versioned path:
+`https://cdn/remote-a/1.2.3/remoteEntry.js`. A new remote version is a **new
+URL**, so there is never staleness — no invalidation, no revalidation.
+
+- **Cost:** the host must point at the new version URL (rebuild the host, or read
+  the version from a config).
+- **Fit:** good when remote releases are infrequent and coordinated.
+
+### Advanced pattern 2 — dynamic remotes / runtime manifest
+
+Don't hardcode remote URLs in the webpack config. At runtime the host fetches a
+small **manifest** (JSON) listing the *current* remote URLs, then loads each
+`remoteEntry.js` from there:
+
+```js
+// pseudo — load a remote whose URL is resolved at runtime
+const loadRemote = (name, url) =>
+  new Promise((resolve, reject) => {
+    __webpack_require__.l(url, (event) => {
+      event.type === 'load' ? resolve(globalThis[name]) : reject(event);
+    }, name);
+  });
+```
+
+- **Win:** remotes deploy independently; the host picks up new versions without
+  a rebuild (just update the manifest).
+- **Cost:** more runtime machinery — error handling, load ordering, version-skew
+  detection, and a manifest to host and version.
+- **Fit:** the "correct" architecture at scale, when teams ship independently.
+

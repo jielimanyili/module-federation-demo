@@ -56,7 +56,7 @@ function VersionSkewDemo() {
 function Home() {
   return (
     <div>
-      <h2>Remotes</h2>
+      <h2>Home</h2>
       <p>Loaded at runtime from separate origins:</p>
       <Remote>
         <RemoteButton label="Button from remote-a" onClick={() => console.log('clicked')} />
@@ -85,7 +85,7 @@ export default function App() {
         <span style={{ opacity: 0.65, fontSize: '0.9em' }}>— Module Federation demo</span>
       </header>
       <nav style={{ padding: 8, borderBottom: '1px solid #ccc' }}>
-        <Link to="/">Host</Link>
+        <Link to="/">Home</Link>
         {links.map((l) => {
           const s = health[l.name];
           const ok = s === 'ok';

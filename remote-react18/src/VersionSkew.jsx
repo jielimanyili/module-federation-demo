@@ -8,7 +8,7 @@ import React, { useState } from 'react';
 export default function VersionSkew() {
   const [count, setCount] = useState(0);
   return (
-    <section style={{ border: '2px dashed rebeccapurple', padding: 12, margin: 8, maxWidth: 320 }}>
+    <section style={{ border: '2px dashed rebeccapurple', padding: 12, margin: 8, maxWidth: 320, background: '#fff' }}>
       <h3>Remote React 18</h3>
       <p>
         Declared React: <code>^18.2.0</code> · Running React: <strong>{React.version}</strong>

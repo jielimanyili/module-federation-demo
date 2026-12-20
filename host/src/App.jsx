@@ -56,7 +56,7 @@ function VersionSkewDemo() {
 function Home() {
   return (
     <div>
-      <h2>Home</h2>
+      <h2>Host</h2>
       <p>Remotes, loaded at runtime from separate origins:</p>
       <Remote>
         <RemoteButton label="Button from remote-a" onClick={() => console.log('clicked')} />
@@ -81,7 +81,7 @@ export default function App() {
   return (
     <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
       <nav style={{ padding: 8, borderBottom: '1px solid #ccc' }}>
-        <Link to="/">Home</Link>
+        <Link to="/">Host</Link>
         {links.map((l) => {
           const s = health[l.name];
           const ok = s === 'ok';
@@ -100,7 +100,7 @@ export default function App() {
           );
         })}
       </nav>
-      <main style={{ padding: 16 }}>
+      <main style={{ padding: 16, background: '#f5f6f8', minHeight: '100vh' }}>
         <Routes>
           {/* Deep links mount a remote per route — see DESIGN.md §3. */}
           <Route path="/" element={<Home />} />

@@ -17,9 +17,10 @@ data "aws_caller_identity" "current" {}
 locals {
   # Three independently-deployed apps: one host + two remotes.
   apps = {
-    host     = "host"
-    remote_a = "remote-a"
-    remote_b = "remote-b"
+    host           = "host"
+    remote_a       = "remote-a"
+    remote_b       = "remote-b"
+    remote_react18 = "remote-react18"
   }
 }
 

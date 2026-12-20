@@ -21,17 +21,23 @@
 | Vercel (3 projects) | ❌ | Faster to stand up, but S3+CloudFront demonstrates the AWS deploy path this repo exists to show. |
 | **AWS S3 + CloudFront + Terraform** | ✅ | Matches a real "modernize to AWS" story; reuses the IaC pattern. |
 
-## 1. Host + 2 remotes
+## 1. Host + 3 remotes
 
-Two remotes prove **composition of independently-deployed apps** — the actual
-micro-frontends value. One remote would read as a toy. (The live demo runs a
-single React version; version skew is analyzed in §2 but not deployed.)
+Three remotes prove **composition of independently-deployed apps** — the actual
+micro-frontends value. One remote would read as a toy. The third remote
+(`remote-react18`) runs React 18 to exercise version skew live (see §2).
 
-## 2. Version skew (remote's React ≠ host's React) — documented, not deployed
+## 2. Version skew (remote's React ≠ host's React) — now deployed live
 
-The #1 real MF failure. **Note:** the live demo keeps all three apps on React 19 —
-a remote on a different React major + `eager: true` + `singleton` can load two
-React instances and break hooks at runtime. This section documents the analysis.
+The #1 real MF failure. `remote-react18` runs React 18 against the React 19 host
+and demonstrates both outcomes via a build-time toggle (ADR-0006):
+
+- **`singleton` (default, deployed):** `react` shared as a singleton → the host's
+  React 19 wins, the remote reuses it, and the component's `React.version` shows
+  `19.x.x` — proving the negotiation. Webpack logs an "Unsatisfied version" warning.
+- **`isolated` (`VERSION_SKEW_MODE=isolated npm run build`):** `react` not shared →
+  the remote bundles React 18, two React instances load, and the component's hook
+  call throws "Invalid hook call" — caught by the host's error boundary.
 
 The config that enforces a version range:
 

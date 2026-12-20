@@ -1,4 +1,5 @@
 {
   "remoteA": "http://localhost:3002/remoteEntry.js",
-  "remoteB": "http://localhost:3003/remoteEntry.js"
+  "remoteB": "http://localhost:3003/remoteEntry.js",
+  "remoteReact18": "http://localhost:3004/remoteEntry.js"
 }

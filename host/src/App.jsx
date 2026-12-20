@@ -6,12 +6,14 @@ import useRemoteHealth from './useRemoteHealth';
 const REMOTES = [
   { name: 'remoteA', url: process.env.REMOTE_A_ENTRY },
   { name: 'remoteB', url: process.env.REMOTE_B_ENTRY },
+  { name: 'remoteReact18', url: process.env.REMOTE_REACT18_ENTRY },
 ];
 
 // Lazily load remote modules at runtime. This triggers the network fetch of
 // each remote's remoteEntry.js and then the exposed component.
 const RemoteButton = lazy(() => import('remoteA/Button'));
 const RemotePanel = lazy(() => import('remoteB/Panel'));
+const RemoteVersionSkew = lazy(() => import('remoteReact18/VersionSkew'));
 
 // Every remote is wrapped in Suspense (async load) + an ErrorBoundary (failure).
 function Remote({ children }) {
@@ -28,17 +30,41 @@ function statusLabel(status) {
   return '';
 }
 
+// Dedicated wrapper for the version-skew remote: its error boundary explains the
+// "two Reacts" failure specifically, instead of the generic "failed to load".
+function VersionSkewDemo() {
+  return (
+    <ErrorBoundary
+      fallback={
+        <div style={{ border: '2px dashed crimson', padding: 12, margin: 8 }}>
+          <h3>⚠️ Version skew — two Reacts</h3>
+          <p>
+            This remote (React 18) was built without <code>singleton</code> sharing, so it
+            loaded a second React instance and its hook call failed. Fix: share{' '}
+            <code>react</code> as a singleton.
+          </p>
+        </div>
+      }
+    >
+      <Suspense fallback={<div>Loading remote-react18…</div>}>
+        <RemoteVersionSkew />
+      </Suspense>
+    </ErrorBoundary>
+  );
+}
+
 function Home() {
   return (
     <div>
       <h2>Home</h2>
-      <p>Both remotes, loaded at runtime from separate origins:</p>
+      <p>Remotes, loaded at runtime from separate origins:</p>
       <Remote>
         <RemoteButton label="Button from remote-a" onClick={() => console.log('clicked')} />
       </Remote>
       <Remote>
         <RemotePanel title="Panel from remote-b" />
       </Remote>
+      <VersionSkewDemo />
     </div>
   );
 }
@@ -49,6 +75,7 @@ export default function App() {
   const links = [
     { to: '/a', name: 'remoteA', label: 'Remote A' },
     { to: '/b', name: 'remoteB', label: 'Remote B' },
+    { to: '/skew', name: 'remoteReact18', label: 'Version Skew' },
   ];
 
   return (
@@ -93,6 +120,7 @@ export default function App() {
               </Remote>
             }
           />
+          <Route path="/skew" element={<VersionSkewDemo />} />
         </Routes>
       </main>
     </BrowserRouter>

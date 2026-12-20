@@ -1,7 +1,7 @@
 # Module Federation Reference — Micro-Frontends Demo
 
 A minimal, **deployed** reference for Webpack 5 Module Federation: one **host**
-consuming two **independently-deployed remotes**, with deep-linking, pitfalls,
+consuming three **independently-deployed remotes**, with deep-linking, pitfalls,
 state management, and version-skew analysis documented — not just "hello world."
 
 Built to demonstrate the *real* considerations of running Module Federation in
@@ -9,20 +9,21 @@ production: cross-origin runtime loading, shared singletons, and the tradeoffs.
 
 ## What this demonstrates
 
-- **Host + 2 remotes**, each built and deployed independently.
+- **Host + 3 remotes**, each built and deployed independently.
 - **Cross-origin runtime loading** — the host fetches `remoteEntry.js` from another origin.
 - **Shared `react` / `react-dom` as singletons** (the "one React" guarantee).
 - **Lazy loading** (`React.lazy`) + `Suspense` + error boundary.
-- **Version skew** — analyzed in DESIGN.md §2 (documented, not run live).
+- **Version skew** — a React 18 remote vs the React 19 host, demonstrated live (DESIGN.md §2).
 - **Deep-linking, pitfalls, and state management** — documented in `DESIGN.md`.
 
 ## Repo structure
 
 ```
 module-federation-demo/
-├── host/                 # consumes two remotes (lazy + Suspense + error boundary)
+├── host/                 # consumes three remotes (lazy + Suspense + error boundary)
 ├── remote-a/             # exposes a component; singleton shared react
 ├── remote-b/             # second remote
+├── remote-react18/       # React 18 remote — live version-skew demo
 ├── terraform/            # S3 + CloudFront + CORS (IaC)
 ├── ARCHITECTURE.md       # topology + runtime flow + deployment diagram
 ├── DESIGN.md             # goals, alternatives, and the depth sections
@@ -38,7 +39,10 @@ cd remote-a && npm install && npm start
 # terminal 2 — remote-b (port 3003)
 cd remote-b && npm install && npm start
 
-# terminal 3 — host (port 3001)
+# terminal 3 — remote-react18 (port 3004)
+cd remote-react18 && npm install && npm start
+
+# terminal 4 — host (port 3001)
 cd host && npm install && npm start
 ```
 

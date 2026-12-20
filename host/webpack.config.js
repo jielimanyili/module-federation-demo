@@ -9,10 +9,12 @@ const remotesConfig = require('./remotes.json');
 // Production URLs come from env (set by the S3+CloudFront deploy); dev falls back to remotes.json.
 const remoteAUrl = process.env.REMOTE_A_URL || `remoteA@${remotesConfig.remoteA}`;
 const remoteBUrl = process.env.REMOTE_B_URL || `remoteB@${remotesConfig.remoteB}`;
+const remoteReact18Url = process.env.REMOTE_REACT18_URL || `remoteReact18@${remotesConfig.remoteReact18}`;
 
 // Plain entry URLs (no "name@" prefix) for the host's health-check hook.
 const remoteAEntry = remoteAUrl.split('@').slice(1).join('@');
 const remoteBEntry = remoteBUrl.split('@').slice(1).join('@');
+const remoteReact18Entry = remoteReact18Url.split('@').slice(1).join('@');
 
 module.exports = {
   entry: './src/index.js',
@@ -49,12 +51,14 @@ module.exports = {
     new webpack.DefinePlugin({
       'process.env.REMOTE_A_ENTRY': JSON.stringify(remoteAEntry),
       'process.env.REMOTE_B_ENTRY': JSON.stringify(remoteBEntry),
+      'process.env.REMOTE_REACT18_ENTRY': JSON.stringify(remoteReact18Entry),
     }),
     new ModuleFederationPlugin({
       name: 'host',
       remotes: {
         remoteA: remoteAUrl,
         remoteB: remoteBUrl,
+        remoteReact18: remoteReact18Url,
       },
       shared: {
         react: { singleton: true, eager: true },

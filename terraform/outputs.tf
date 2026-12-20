@@ -13,6 +13,11 @@ output "remote_b_url" {
   value       = "https://${aws_cloudfront_distribution.app["remote_b"].domain_name}/remoteEntry.js"
 }
 
+output "remote_react18_url" {
+  description = "remote-react18 remoteEntry.js URL (use as REMOTE_REACT18_URL when building the host)"
+  value       = "https://${aws_cloudfront_distribution.app["remote_react18"].domain_name}/remoteEntry.js"
+}
+
 output "s3_buckets" {
   description = "S3 bucket name per app"
   value       = { for k, v in aws_s3_bucket.app : k => v.bucket }

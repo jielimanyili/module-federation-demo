@@ -9,8 +9,11 @@ export default function VersionSkew() {
   const [count, setCount] = useState(0);
   return (
     <section style={{ border: '2px dashed rebeccapurple', margin: 8, maxWidth: 320, background: '#fff' }}>
-      <div style={{ background: '#1f2430', color: '#fff', padding: '6px 12px', fontWeight: 600 }}>
-        Remote React 18
+      <div style={{ background: '#1f2430', color: '#fff', padding: '6px 12px', fontWeight: 600, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <span>Remote React 18</span>
+        <span style={{ fontSize: '0.78em', fontWeight: 500, background: 'rgba(255,255,255,0.16)', padding: '2px 8px', borderRadius: 10 }}>
+          ⚠️ React 18
+        </span>
       </div>
       <div style={{ padding: 12 }}>
         <p>

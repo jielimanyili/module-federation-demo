@@ -31,6 +31,94 @@ function statusLabel(status) {
   return '';
 }
 
+// Distinguish "the remote didn't load" (remoteEntry.js unreachable) from a real
+// render error inside the remote, so the boundary shows the right fallback.
+function isLoadError(error) {
+  const msg = String((error && error.message) || error || '');
+  return /dynamically imported|Loading chunk|Failed to fetch|ChunkLoadError|Cannot find module/i.test(msg);
+}
+
+const cardStyle = {
+  border: '2px dashed #78716c',
+  borderRadius: 8,
+  margin: 12,
+  maxWidth: 420,
+  background: '#17171b',
+  boxShadow: '0 4px 12px -2px rgba(0, 0, 0, 0.45)',
+  overflow: 'hidden',
+};
+const headerStyle = {
+  background: '#0c0a09',
+  color: '#f5f5f4',
+  padding: '8px 14px',
+  display: 'flex',
+  justifyContent: 'space-between',
+  alignItems: 'center',
+};
+const titleStyle = {
+  fontFamily: '"Iowan Old Style", Palatino, Georgia, serif',
+  fontWeight: 600,
+  letterSpacing: 0.2,
+};
+const badgeStyle = {
+  fontSize: '0.75em',
+  fontWeight: 500,
+  background: 'rgba(251, 191, 36, 0.18)',
+  padding: '2px 8px',
+  borderRadius: 10,
+};
+
+function LoadErrorCard({ name }) {
+  return (
+    <section style={cardStyle}>
+      <div style={headerStyle}>
+        <span style={titleStyle}>{name}</span>
+        <span style={badgeStyle}>⚠️ unreachable</span>
+      </div>
+      <div style={{ padding: 14 }}>
+        <p style={{ margin: 0, color: '#d6d3d1' }}>
+          <code>remoteEntry.js</code> could not be fetched — the host degrades this region instead of crashing.
+        </p>
+      </div>
+    </section>
+  );
+}
+
+function TwoReactsCard() {
+  return (
+    <section style={cardStyle}>
+      <div style={headerStyle}>
+        <span style={titleStyle}>Remote React 18</span>
+        <span style={badgeStyle}>⚠️ two Reacts</span>
+      </div>
+      <div style={{ padding: 14 }}>
+        <p style={{ margin: 0, color: '#d6d3d1' }}>
+          Built without <code>singleton</code> sharing, so it loaded a second React instance
+          and its hook call failed. Fix: share <code>react</code> as a singleton.
+        </p>
+      </div>
+    </section>
+  );
+}
+
+function RegressionCard() {
+  return (
+    <section style={cardStyle}>
+      <div style={headerStyle}>
+        <span style={titleStyle}>Remote React 18 — Legacy API</span>
+        <span style={badgeStyle}>⚠️ React 19</span>
+      </div>
+      <div style={{ padding: 14 }}>
+        <p style={{ margin: 0, color: '#d6d3d1' }}>
+          <strong style={{ color: '#f5f5f4' }}>Regression:</strong> this remote calls{' '}
+          <code>React.createFactory</code>, removed in React 19. Built for 18, running on 19 —
+          it throws even though the singleton "succeeded."
+        </p>
+      </div>
+    </section>
+  );
+}
+
 function navLinkStyle(isActive, ok = true) {
   return {
     padding: '12px 14px',
@@ -43,26 +131,11 @@ function navLinkStyle(isActive, ok = true) {
   };
 }
 
-// Dedicated wrapper for the version-skew remote: its error boundary explains the
-// "two Reacts" failure specifically, instead of the generic "failed to load".
+// Wraps the version-skew remote. On a load failure show "unreachable"; on the real
+// render error (two Reacts -> Invalid hook call) show the version-skew explanation.
 function VersionSkewDemo() {
   return (
-    <ErrorBoundary
-      fallback={
-        <section style={{ border: '2px dashed #78716c', borderRadius: 8, margin: 12, maxWidth: 420, background: '#17171b', boxShadow: '0 4px 12px -2px rgba(0, 0, 0, 0.45)', overflow: 'hidden' }}>
-          <div style={{ background: '#0c0a09', color: '#f5f5f4', padding: '8px 14px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span style={{ fontFamily: '"Iowan Old Style", Palatino, Georgia, serif', fontWeight: 600, letterSpacing: 0.2 }}>Remote React 18</span>
-            <span style={{ fontSize: '0.75em', fontWeight: 500, background: 'rgba(251, 191, 36, 0.18)', padding: '2px 8px', borderRadius: 10 }}>⚠️ two Reacts</span>
-          </div>
-          <div style={{ padding: 14 }}>
-            <p style={{ margin: 0, color: '#d6d3d1' }}>
-              Built without <code>singleton</code> sharing, so it loaded a second React instance
-              and its hook call failed. Fix: share <code>react</code> as a singleton.
-            </p>
-          </div>
-        </section>
-      }
-    >
+    <ErrorBoundary fallback={(error) => (isLoadError(error) ? <LoadErrorCard name="Remote React 18" /> : <TwoReactsCard />)}>
       <Suspense fallback={<div>Loading remote-react18…</div>}>
         <RemoteVersionSkew />
       </Suspense>
@@ -70,27 +143,11 @@ function VersionSkewDemo() {
   );
 }
 
-// Dedicated wrapper for the legacy-API remote: its error boundary explains the
-// *silent* regression (a React-19-removed API), distinct from the "two Reacts" crash.
+// Wraps the legacy-API remote. On a load failure show "unreachable"; on the real
+// render error (React.createFactory removed in 19) show the regression explanation.
 function LegacyApiDemo() {
   return (
-    <ErrorBoundary
-      fallback={
-        <section style={{ border: '2px dashed #78716c', borderRadius: 8, margin: 12, maxWidth: 420, background: '#17171b', boxShadow: '0 4px 12px -2px rgba(0, 0, 0, 0.45)', overflow: 'hidden' }}>
-          <div style={{ background: '#0c0a09', color: '#f5f5f4', padding: '8px 14px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span style={{ fontFamily: '"Iowan Old Style", Palatino, Georgia, serif', fontWeight: 600, letterSpacing: 0.2 }}>Remote React 18 — Legacy API</span>
-            <span style={{ fontSize: '0.75em', fontWeight: 500, background: 'rgba(251, 191, 36, 0.18)', padding: '2px 8px', borderRadius: 10 }}>⚠️ React 19</span>
-          </div>
-          <div style={{ padding: 14 }}>
-            <p style={{ margin: 0, color: '#d6d3d1' }}>
-              <strong style={{ color: '#f5f5f4' }}>Regression:</strong> this remote calls{' '}
-              <code>React.createFactory</code>, removed in React 19. Built for 18, running on 19 —
-              it throws even though the singleton "succeeded."
-            </p>
-          </div>
-        </section>
-      }
-    >
+    <ErrorBoundary fallback={(error) => (isLoadError(error) ? <LoadErrorCard name="Remote React 18 — Legacy API" /> : <RegressionCard />)}>
       <Suspense fallback={<div>Loading remote-react18…</div>}>
         <RemoteLegacyApi />
       </Suspense>

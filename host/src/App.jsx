@@ -116,7 +116,7 @@ export default function App() {
           );
         })}
       </nav>
-      <main style={{ padding: 16, background: '#0e0e11', minHeight: '100vh' }}>
+      <main style={{ padding: 16, background: '#0e0e11' }}>
         <Routes>
           {/* Deep links mount a remote per route — see DESIGN.md §3. */}
           <Route path="/" element={<Home />} />

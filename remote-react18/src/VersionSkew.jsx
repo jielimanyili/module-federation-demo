@@ -8,7 +8,7 @@ import React, { useState } from 'react';
 export default function VersionSkew() {
   const [count, setCount] = useState(0);
   return (
-    <section style={{ border: '2px dashed #fbbf24', borderRadius: 8, margin: 12, maxWidth: 320, background: '#17171b', boxShadow: '0 4px 12px -2px rgba(0, 0, 0, 0.45)', overflow: 'hidden' }}>
+    <section style={{ border: '2px dashed #78716c', borderRadius: 8, margin: 12, maxWidth: 320, background: '#17171b', boxShadow: '0 4px 12px -2px rgba(0, 0, 0, 0.45)', overflow: 'hidden' }}>
       <div style={{ background: '#0c0a09', color: '#f5f5f4', padding: '8px 14px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <span style={{ fontFamily: '"Iowan Old Style", Palatino, Georgia, serif', fontWeight: 600, letterSpacing: 0.2 }}>Remote React 18</span>
         <span style={{ fontSize: '0.75em', fontWeight: 500, background: 'rgba(251, 191, 36, 0.18)', padding: '2px 8px', borderRadius: 10 }}>

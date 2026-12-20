@@ -49,14 +49,18 @@ function VersionSkewDemo() {
   return (
     <ErrorBoundary
       fallback={
-        <div style={{ border: '2px dashed crimson', padding: 12, margin: 8 }}>
-          <h3>⚠️ Version skew — two Reacts</h3>
-          <p>
-            This remote (React 18) was built without <code>singleton</code> sharing, so it
-            loaded a second React instance and its hook call failed. Fix: share{' '}
-            <code>react</code> as a singleton.
-          </p>
-        </div>
+        <section style={{ border: '2px dashed #78716c', borderRadius: 8, margin: 12, maxWidth: 420, background: '#17171b', boxShadow: '0 4px 12px -2px rgba(0, 0, 0, 0.45)', overflow: 'hidden' }}>
+          <div style={{ background: '#0c0a09', color: '#f5f5f4', padding: '8px 14px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <span style={{ fontFamily: '"Iowan Old Style", Palatino, Georgia, serif', fontWeight: 600, letterSpacing: 0.2 }}>Remote React 18</span>
+            <span style={{ fontSize: '0.75em', fontWeight: 500, background: 'rgba(251, 191, 36, 0.18)', padding: '2px 8px', borderRadius: 10 }}>⚠️ two Reacts</span>
+          </div>
+          <div style={{ padding: 14 }}>
+            <p style={{ margin: 0, color: '#d6d3d1' }}>
+              Built without <code>singleton</code> sharing, so it loaded a second React instance
+              and its hook call failed. Fix: share <code>react</code> as a singleton.
+            </p>
+          </div>
+        </section>
       }
     >
       <Suspense fallback={<div>Loading remote-react18…</div>}>
@@ -72,7 +76,7 @@ function LegacyApiDemo() {
   return (
     <ErrorBoundary
       fallback={
-        <section style={{ border: '2px dashed #78716c', borderRadius: 8, margin: 12, maxWidth: 320, background: '#17171b', boxShadow: '0 4px 12px -2px rgba(0, 0, 0, 0.45)', overflow: 'hidden' }}>
+        <section style={{ border: '2px dashed #78716c', borderRadius: 8, margin: 12, maxWidth: 420, background: '#17171b', boxShadow: '0 4px 12px -2px rgba(0, 0, 0, 0.45)', overflow: 'hidden' }}>
           <div style={{ background: '#0c0a09', color: '#f5f5f4', padding: '8px 14px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <span style={{ fontFamily: '"Iowan Old Style", Palatino, Georgia, serif', fontWeight: 600, letterSpacing: 0.2 }}>Remote React 18 — Legacy API</span>
             <span style={{ fontSize: '0.75em', fontWeight: 500, background: 'rgba(251, 191, 36, 0.18)', padding: '2px 8px', borderRadius: 10 }}>⚠️ React 19</span>

@@ -5,10 +5,14 @@ import React, { useState } from 'react';
 export default function Panel() {
   const [count, setCount] = useState(0);
   return (
-    <section style={{ border: '2px dashed rebeccapurple', padding: 12, margin: 8, maxWidth: 320, background: '#fff' }}>
-      <h3>Remote B</h3>
-      <p>Count: {count}</p>
-      <button onClick={() => setCount(count + 1)}>+1</button>
+    <section style={{ border: '2px dashed rebeccapurple', margin: 8, maxWidth: 320, background: '#fff' }}>
+      <div style={{ background: '#1f2430', color: '#fff', padding: '6px 12px', fontWeight: 600 }}>
+        Remote B
+      </div>
+      <div style={{ padding: 12 }}>
+        <p>Count: {count}</p>
+        <button onClick={() => setCount(count + 1)}>+1</button>
+      </div>
     </section>
   );
 }

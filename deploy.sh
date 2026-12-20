@@ -35,10 +35,10 @@ echo "==> 3/3 Build + upload"
 (cd remote-react18 && PUBLIC_PATH="$REMOTE_REACT18_PATH" npm run build)
 (cd host \
   && PUBLIC_PATH="${HOST_URL}/" \
-  && REMOTE_A_URL="remoteA@${REMOTE_A_ENTRY}" \
-  && REMOTE_B_URL="remoteB@${REMOTE_B_ENTRY}" \
-  && REMOTE_REACT18_URL="remoteReact18@${REMOTE_REACT18_ENTRY}" \
-  && npm run build)
+  REMOTE_A_URL="remoteA@${REMOTE_A_ENTRY}" \
+  REMOTE_B_URL="remoteB@${REMOTE_B_ENTRY}" \
+  REMOTE_REACT18_URL="remoteReact18@${REMOTE_REACT18_ENTRY}" \
+  npm run build)
 
 aws s3 sync remote-a/dist "s3://${BUCKET_A}"   --profile "$AWS_PROFILE" --delete
 aws s3 sync remote-b/dist "s3://${BUCKET_B}"   --profile "$AWS_PROFILE" --delete

@@ -14,6 +14,7 @@ const REMOTES = [
 const RemoteButton = lazy(() => import('remoteA/Button'));
 const RemotePanel = lazy(() => import('remoteB/Panel'));
 const RemoteVersionSkew = lazy(() => import('remoteReact18/VersionSkew'));
+const RemoteLegacyApi = lazy(() => import('remoteReact18/LegacyApi'));
 
 // Every remote is wrapped in Suspense (async load) + an ErrorBoundary (failure).
 function Remote({ children }) {
@@ -65,6 +66,34 @@ function VersionSkewDemo() {
   );
 }
 
+// Dedicated wrapper for the legacy-API remote: its error boundary explains the
+// *silent* regression (a React-19-removed API), distinct from the "two Reacts" crash.
+function LegacyApiDemo() {
+  return (
+    <ErrorBoundary
+      fallback={
+        <section style={{ border: '2px dashed #78716c', borderRadius: 8, margin: 12, maxWidth: 320, background: '#17171b', boxShadow: '0 4px 12px -2px rgba(0, 0, 0, 0.45)', overflow: 'hidden' }}>
+          <div style={{ background: '#0c0a09', color: '#f5f5f4', padding: '8px 14px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <span style={{ fontFamily: '"Iowan Old Style", Palatino, Georgia, serif', fontWeight: 600, letterSpacing: 0.2 }}>Remote React 18 — Legacy API</span>
+            <span style={{ fontSize: '0.75em', fontWeight: 500, background: 'rgba(251, 191, 36, 0.18)', padding: '2px 8px', borderRadius: 10 }}>⚠️ React 19</span>
+          </div>
+          <div style={{ padding: 14 }}>
+            <p style={{ margin: 0, color: '#d6d3d1' }}>
+              <strong style={{ color: '#f5f5f4' }}>Regression:</strong> this remote calls{' '}
+              <code>React.createFactory</code>, removed in React 19. Built for 18, running on 19 —
+              it throws even though the singleton "succeeded."
+            </p>
+          </div>
+        </section>
+      }
+    >
+      <Suspense fallback={<div>Loading remote-react18…</div>}>
+        <RemoteLegacyApi />
+      </Suspense>
+    </ErrorBoundary>
+  );
+}
+
 function Home() {
   return (
     <div>
@@ -77,6 +106,7 @@ function Home() {
         <RemotePanel />
       </Remote>
       <VersionSkewDemo />
+      <LegacyApiDemo />
     </div>
   );
 }

@@ -57,7 +57,7 @@ module.exports = {
     new ModuleFederationPlugin({
       name: 'remoteReact18',
       filename: 'remoteEntry.js',
-      exposes: { './VersionSkew': './src/VersionSkew' },
+      exposes: { './VersionSkew': './src/VersionSkew', './LegacyApi': './src/LegacyApi' },
       shared,
     }),
     new HtmlWebpackPlugin({ template: './public/index.html' }),

@@ -19,3 +19,6 @@ terraform.tfstate.*
 
 # logs
 *.log
+
+# e2e screenshots
+e2e/*.png

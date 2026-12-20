@@ -1,0 +1,14 @@
+{
+  "name": "mf-e2e",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "verify": "node verify-version-skew.mjs",
+    "verify:singleton": "node verify-version-skew.mjs singleton",
+    "verify:isolated": "node verify-version-skew.mjs isolated"
+  },
+  "dependencies": {
+    "puppeteer": "^23.11.1"
+  }
+}

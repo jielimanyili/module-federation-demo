@@ -79,7 +79,7 @@ export default function App() {
   ];
 
   return (
-    <BrowserRouter>
+    <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
       <nav style={{ padding: 8, borderBottom: '1px solid #ccc' }}>
         <Link to="/">Home</Link>
         {links.map((l) => {

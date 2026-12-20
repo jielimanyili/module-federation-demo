@@ -97,7 +97,7 @@ export default function App() {
           <strong style={{ fontFamily: '"Iowan Old Style", Palatino, Georgia, "Times New Roman", serif', fontSize: '1.3em', letterSpacing: 0.2 }}>Host</strong>
           <span style={{ opacity: 0.55, fontSize: '0.92em' }}>— Module Federation demo</span>
         </div>
-        <span style={{ fontSize: '0.75em', fontWeight: 500, background: 'rgba(255, 255, 255, 0.12)', padding: '2px 8px', borderRadius: 10 }}>React 19</span>
+        <span style={{ fontSize: '0.75em', fontWeight: 500, background: 'rgba(255, 255, 255, 0.12)', padding: '2px 8px', borderRadius: 10 }}>React {process.env.REACT_VERSION}</span>
       </header>
       <nav style={{ padding: '0 20px', borderBottom: '1px solid #2a2a30', background: '#17171b', display: 'flex' }}>
         <NavLink to="/" end style={({ isActive }) => navLinkStyle(isActive)}>

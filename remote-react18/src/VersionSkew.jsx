@@ -12,7 +12,7 @@ export default function VersionSkew() {
       <div style={{ background: '#0c0a09', color: '#f5f5f4', padding: '8px 14px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <span style={{ fontFamily: '"Iowan Old Style", Palatino, Georgia, serif', fontWeight: 600, letterSpacing: 0.2 }}>Remote React 18</span>
         <span style={{ fontSize: '0.75em', fontWeight: 500, background: 'rgba(251, 191, 36, 0.18)', padding: '2px 8px', borderRadius: 10 }}>
-          ⚠️ React 18
+          ⚠️ React {process.env.REACT_VERSION}
         </span>
       </div>
       <div style={{ padding: 14 }}>

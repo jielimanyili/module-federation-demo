@@ -1,7 +1,10 @@
+const webpack = require('webpack');
 const HtmlWebpackPlugin = require('html-webpack-plugin');
 const TerserPlugin = require('terser-webpack-plugin');
 const { ModuleFederationPlugin } = require('webpack').container;
 const path = require('path');
+
+const reactVersion = require('react/package.json').version;
 
 // NOTE: version skew is documented in DESIGN.md §2 / ADR-0002 but NOT run live.
 // A remote on a different React major + `eager: true` + `singleton` can load two
@@ -39,6 +42,7 @@ module.exports = {
     ],
   },
   plugins: [
+    new webpack.DefinePlugin({ 'process.env.REACT_VERSION': JSON.stringify(reactVersion) }),
     new ModuleFederationPlugin({
       name: 'remoteB',
       filename: 'remoteEntry.js',

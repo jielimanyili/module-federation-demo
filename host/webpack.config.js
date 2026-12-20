@@ -5,6 +5,7 @@ const { ModuleFederationPlugin } = require('webpack').container;
 const path = require('path');
 
 const remotesConfig = require('./remotes.json');
+const reactVersion = require('react/package.json').version;
 
 // Production URLs come from env (set by the S3+CloudFront deploy); dev falls back to remotes.json.
 const remoteAUrl = process.env.REMOTE_A_URL || `remoteA@${remotesConfig.remoteA}`;
@@ -52,6 +53,7 @@ module.exports = {
       'process.env.REMOTE_A_ENTRY': JSON.stringify(remoteAEntry),
       'process.env.REMOTE_B_ENTRY': JSON.stringify(remoteBEntry),
       'process.env.REMOTE_REACT18_ENTRY': JSON.stringify(remoteReact18Entry),
+      'process.env.REACT_VERSION': JSON.stringify(reactVersion),
     }),
     new ModuleFederationPlugin({
       name: 'host',

@@ -1,7 +1,10 @@
+const webpack = require('webpack');
 const HtmlWebpackPlugin = require('html-webpack-plugin');
 const TerserPlugin = require('terser-webpack-plugin');
 const { ModuleFederationPlugin } = require('webpack').container;
 const path = require('path');
+
+const reactVersion = require('react/package.json').version;
 
 module.exports = {
   entry: './src/index.js',
@@ -36,6 +39,7 @@ module.exports = {
     ],
   },
   plugins: [
+    new webpack.DefinePlugin({ 'process.env.REACT_VERSION': JSON.stringify(reactVersion) }),
     new ModuleFederationPlugin({
       name: 'remoteA',
       filename: 'remoteEntry.js', // the manifest the host fetches

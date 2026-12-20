@@ -1,7 +1,10 @@
+const webpack = require('webpack');
 const HtmlWebpackPlugin = require('html-webpack-plugin');
 const TerserPlugin = require('terser-webpack-plugin');
 const { ModuleFederationPlugin } = require('webpack').container;
 const path = require('path');
+
+const reactVersion = require('react/package.json').version;
 
 // Version-skew demo (DESIGN.md §2 / ADR-0006): this remote runs React 18 while
 // the host runs React 19. Two modes, selected at BUILD time:
@@ -50,6 +53,7 @@ module.exports = {
     ],
   },
   plugins: [
+    new webpack.DefinePlugin({ 'process.env.REACT_VERSION': JSON.stringify(reactVersion) }),
     new ModuleFederationPlugin({
       name: 'remoteReact18',
       filename: 'remoteEntry.js',

@@ -33,10 +33,10 @@ function statusLabel(status) {
 function navLinkStyle(isActive, ok = true) {
   return {
     padding: '12px 14px',
-    color: isActive ? '#1f2430' : '#5b6270',
-    fontWeight: isActive ? 700 : 400,
+    color: isActive ? '#1c1917' : '#57534e',
+    fontWeight: isActive ? 600 : 400,
     textDecoration: 'none',
-    borderBottom: isActive ? '3px solid #663399' : '3px solid transparent',
+    borderBottom: isActive ? '3px solid #d97706' : '3px solid transparent',
     opacity: ok ? 1 : 0.4,
     pointerEvents: ok ? 'auto' : 'none',
   };
@@ -68,7 +68,7 @@ function VersionSkewDemo() {
 function Home() {
   return (
     <div>
-      <h2>Home</h2>
+      <h2 style={{ fontFamily: '"Iowan Old Style", Palatino, Georgia, serif', fontSize: '1.6rem', fontWeight: 600 }}>Home</h2>
       <p>Loaded at runtime from separate origins:</p>
       <Remote>
         <RemoteButton label="Button from remote-a" onClick={() => console.log('clicked')} />
@@ -92,11 +92,11 @@ export default function App() {
 
   return (
     <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
-      <header style={{ background: '#1f2430', color: '#fff', padding: '14px 20px', display: 'flex', alignItems: 'baseline', gap: 10 }}>
-        <strong style={{ fontSize: '1.15em', letterSpacing: 0.3 }}>Host</strong>
+      <header style={{ background: '#1c1917', color: '#fff', padding: '14px 20px', display: 'flex', alignItems: 'baseline', gap: 10 }}>
+        <strong style={{ fontFamily: '"Iowan Old Style", Palatino, Georgia, "Times New Roman", serif', fontSize: '1.3em', letterSpacing: 0.2 }}>Host</strong>
         <span style={{ opacity: 0.55, fontSize: '0.92em' }}>— Module Federation demo</span>
       </header>
-      <nav style={{ padding: '0 20px', borderBottom: '1px solid #e2e5ea', background: '#fff', display: 'flex' }}>
+      <nav style={{ padding: '0 20px', borderBottom: '1px solid #e7e5e4', background: '#fff', display: 'flex' }}>
         <NavLink to="/" end style={({ isActive }) => navLinkStyle(isActive)}>
           Home
         </NavLink>
@@ -116,7 +116,7 @@ export default function App() {
           );
         })}
       </nav>
-      <main style={{ padding: 16, background: '#f5f6f8', minHeight: '100vh' }}>
+      <main style={{ padding: 16, background: '#fafaf9', minHeight: '100vh' }}>
         <Routes>
           {/* Deep links mount a remote per route — see DESIGN.md §3. */}
           <Route path="/" element={<Home />} />

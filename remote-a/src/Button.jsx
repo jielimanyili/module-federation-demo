@@ -4,12 +4,14 @@ import React from 'react';
 // contract (DESIGN.md §5): the host passes data in, the remote stays isolated.
 export default function Button({ label = 'Button', onClick }) {
   return (
-    <section style={{ border: '2px dashed rebeccapurple', margin: 8, maxWidth: 320, background: '#fff' }}>
-      <div style={{ background: '#1f2430', color: '#fff', padding: '6px 12px', fontWeight: 600 }}>
+    <section style={{ border: '2px dashed rebeccapurple', borderRadius: 8, margin: 12, maxWidth: 320, background: '#fff', boxShadow: '0 2px 6px rgba(0,0,0,0.08)', overflow: 'hidden' }}>
+      <div style={{ background: '#1f2430', color: '#fff', padding: '8px 14px', fontWeight: 600, letterSpacing: 0.3 }}>
         Remote A
       </div>
-      <div style={{ padding: 12 }}>
-        <button onClick={onClick}>{label}</button>
+      <div style={{ padding: 14 }}>
+        <button onClick={onClick} style={{ background: '#1f2430', color: '#fff', border: 'none', borderRadius: 6, padding: '8px 14px', fontSize: '0.92em', cursor: 'pointer' }}>
+          {label}
+        </button>
       </div>
     </section>
   );

@@ -8,18 +8,20 @@ import React, { useState } from 'react';
 export default function VersionSkew() {
   const [count, setCount] = useState(0);
   return (
-    <section style={{ border: '2px dashed rebeccapurple', margin: 8, maxWidth: 320, background: '#fff' }}>
-      <div style={{ background: '#1f2430', color: '#fff', padding: '6px 12px', fontWeight: 600, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+    <section style={{ border: '2px dashed rebeccapurple', borderRadius: 8, margin: 12, maxWidth: 320, background: '#fff', boxShadow: '0 2px 6px rgba(0,0,0,0.08)', overflow: 'hidden' }}>
+      <div style={{ background: '#1f2430', color: '#fff', padding: '8px 14px', fontWeight: 600, letterSpacing: 0.3, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <span>Remote React 18</span>
-        <span style={{ fontSize: '0.78em', fontWeight: 500, background: 'rgba(255,255,255,0.16)', padding: '2px 8px', borderRadius: 10 }}>
+        <span style={{ fontSize: '0.75em', fontWeight: 500, background: 'rgba(255,255,255,0.16)', padding: '2px 8px', borderRadius: 10 }}>
           ⚠️ React 18
         </span>
       </div>
-      <div style={{ padding: 12 }}>
-        <p>
-          Declared React: <code>^18.2.0</code> · Running React: <strong>{React.version}</strong>
+      <div style={{ padding: 14 }}>
+        <p style={{ margin: '0 0 12px', color: '#3a3f4b' }}>
+          Declared <code>^18.2.0</code> · Running <strong>{React.version}</strong>
         </p>
-        <button onClick={() => setCount((c) => c + 1)}>count: {count}</button>
+        <button onClick={() => setCount((c) => c + 1)} style={{ background: '#1f2430', color: '#fff', border: 'none', borderRadius: 6, padding: '8px 14px', fontSize: '0.92em', cursor: 'pointer' }}>
+          count: {count}
+        </button>
       </div>
     </section>
   );

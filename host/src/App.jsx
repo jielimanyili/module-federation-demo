@@ -1,5 +1,5 @@
 import React, { lazy, Suspense } from 'react';
-import { BrowserRouter, Routes, Route, Link } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, NavLink } from 'react-router-dom';
 import ErrorBoundary from './ErrorBoundary';
 import useRemoteHealth from './useRemoteHealth';
 
@@ -28,6 +28,18 @@ function statusLabel(status) {
   if (status === 'checking') return 'checking…';
   if (status === 'down') return 'down';
   return '';
+}
+
+function navLinkStyle(isActive, ok = true) {
+  return {
+    padding: '12px 14px',
+    color: isActive ? '#1f2430' : '#5b6270',
+    fontWeight: isActive ? 700 : 400,
+    textDecoration: 'none',
+    borderBottom: isActive ? '3px solid #663399' : '3px solid transparent',
+    opacity: ok ? 1 : 0.4,
+    pointerEvents: ok ? 'auto' : 'none',
+  };
 }
 
 // Dedicated wrapper for the version-skew remote: its error boundary explains the
@@ -80,27 +92,27 @@ export default function App() {
 
   return (
     <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
-      <header style={{ background: '#1f2430', color: '#fff', padding: '10px 16px' }}>
-        <strong>Host</strong>{' '}
-        <span style={{ opacity: 0.65, fontSize: '0.9em' }}>— Module Federation demo</span>
+      <header style={{ background: '#1f2430', color: '#fff', padding: '14px 20px', display: 'flex', alignItems: 'baseline', gap: 10 }}>
+        <strong style={{ fontSize: '1.15em', letterSpacing: 0.3 }}>Host</strong>
+        <span style={{ opacity: 0.55, fontSize: '0.92em' }}>— Module Federation demo</span>
       </header>
-      <nav style={{ padding: 8, borderBottom: '1px solid #ccc' }}>
-        <Link to="/">Home</Link>
+      <nav style={{ padding: '0 20px', borderBottom: '1px solid #e2e5ea', background: '#fff', display: 'flex' }}>
+        <NavLink to="/" end style={({ isActive }) => navLinkStyle(isActive)}>
+          Home
+        </NavLink>
         {links.map((l) => {
           const s = health[l.name];
           const ok = s === 'ok';
           return (
-            <React.Fragment key={l.to}>
-              {' | '}
-              <Link
-                to={l.to}
-                onClick={(e) => !ok && e.preventDefault()}
-                style={{ opacity: ok ? 1 : 0.45, pointerEvents: ok ? 'auto' : 'none' }}
-              >
-                {l.label}
-                {s !== 'ok' ? ` (${statusLabel(s)})` : ''}
-              </Link>
-            </React.Fragment>
+            <NavLink
+              key={l.to}
+              to={l.to}
+              onClick={(e) => !ok && e.preventDefault()}
+              style={({ isActive }) => navLinkStyle(isActive, ok)}
+            >
+              {l.label}
+              {s !== 'ok' ? ` (${statusLabel(s)})` : ''}
+            </NavLink>
           );
         })}
       </nav>

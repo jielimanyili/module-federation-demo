@@ -56,8 +56,8 @@ function VersionSkewDemo() {
 function Home() {
   return (
     <div>
-      <h2>Host</h2>
-      <p>Remotes, loaded at runtime from separate origins:</p>
+      <h2>Remotes</h2>
+      <p>Loaded at runtime from separate origins:</p>
       <Remote>
         <RemoteButton label="Button from remote-a" onClick={() => console.log('clicked')} />
       </Remote>
@@ -80,6 +80,10 @@ export default function App() {
 
   return (
     <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+      <header style={{ background: '#1f2430', color: '#fff', padding: '10px 16px' }}>
+        <strong>Host</strong>{' '}
+        <span style={{ opacity: 0.65, fontSize: '0.9em' }}>— Module Federation demo</span>
+      </header>
       <nav style={{ padding: 8, borderBottom: '1px solid #ccc' }}>
         <Link to="/">Host</Link>
         {links.map((l) => {

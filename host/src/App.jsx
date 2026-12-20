@@ -62,7 +62,7 @@ function Home() {
         <RemoteButton label="Button from remote-a" onClick={() => console.log('clicked')} />
       </Remote>
       <Remote>
-        <RemotePanel title="Panel from remote-b" />
+        <RemotePanel />
       </Remote>
       <VersionSkewDemo />
     </div>
@@ -75,7 +75,7 @@ export default function App() {
   const links = [
     { to: '/a', name: 'remoteA', label: 'Remote A' },
     { to: '/b', name: 'remoteB', label: 'Remote B' },
-    { to: '/skew', name: 'remoteReact18', label: 'Version Skew' },
+    { to: '/skew', name: 'remoteReact18', label: 'Remote React 18' },
   ];
 
   return (
@@ -116,7 +116,7 @@ export default function App() {
             path="/b"
             element={
               <Remote>
-                <RemotePanel title="Deep-linked remote-b" />
+                <RemotePanel />
               </Remote>
             }
           />

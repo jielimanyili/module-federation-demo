@@ -3,6 +3,7 @@ const HtmlWebpackPlugin = require('html-webpack-plugin');
 const TerserPlugin = require('terser-webpack-plugin');
 const { ModuleFederationPlugin } = require('webpack').container;
 const path = require('path');
+const CopyWebpackPlugin = require('copy-webpack-plugin');
 
 const remotesConfig = require('./remotes.json');
 const reactVersion = require('react/package.json').version;
@@ -63,5 +64,7 @@ module.exports = {
       },
     }),
     new HtmlWebpackPlugin({ template: './public/index.html' }),
+    // Serve the mock /me profile (login-user demo) from dist/ in production too.
+    new CopyWebpackPlugin({ patterns: [{ from: 'public/me.json', to: 'me.json' }] }),
   ],
 };

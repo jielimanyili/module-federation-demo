@@ -91,7 +91,23 @@ MF shares **no state by default**. In order of preference:
 5. *(Avoid)* a shared Redux/Zustand store via `shared` — works, but reintroduces
    the coupling MF was meant to remove.
 
-The demo shows #1 and #2 (props into remotes + a `CustomEvent` example).
+The demo shows #1–#3 (isolated state, props into remotes — including the `user`
+profile — and a `CustomEvent` example).
+
+### Login user — the credential is a cookie, not state
+
+The case people most often reach for a shared store is the **logged-in user**.
+That's a category error. The *session* is a **credential** — a cookie (or a Bearer
+token) the browser attaches to every request automatically — shared over HTTP,
+not through React. The *profile* (name/avatar/permissions) is ordinary data:
+
+- The **host** fetches `/me` once (the cookie rides along via
+  `credentials: 'include'`) and owns the profile — `useUser()` in the host.
+- The host passes `user` to each remote as a **prop** (`<RemotePanel user={user} />`).
+- A remote never touches auth — it just renders the `user` it's given.
+
+The demo shows this: `useUser()` fetches a mock `me.json` (no backend), and the
+`user` profile is prop-drilled into `RemotePanel`, which displays "Logged in as …".
 
 ## 6. remoteEntry.js caching & deployment patterns
 

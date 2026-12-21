@@ -163,7 +163,7 @@ function Home({ user }) {
   return (
     <div>
       <h2 className="text-2xl font-semibold text-slate-50">Home</h2>
-      <ArchitectureDiagram />
+      <ArchitectureDiagram onShowHow={() => setShowHow(true)} />
       <p>Loaded at runtime from separate origins:</p>
       <Remote>
         <RemoteButton label="Button from remote-a" onClick={() => console.log('clicked')} />
@@ -237,15 +237,7 @@ export default function App() {
     <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
       <header className="bg-[#0b101d] text-slate-50 px-5 py-3.5 flex items-center justify-between border-b border-slate-800">
         <div className="flex items-baseline gap-2.5">
-          <a
-            href="https://webpack.js.org/concepts/module-federation/"
-            target="_blank"
-            rel="noreferrer"
-            title="Module Federation — webpack docs"
-            className="text-[1.3em] font-semibold text-slate-50 hover:text-sky-400"
-          >
-            Module Federation
-          </a>
+          <strong className="text-[1.3em] font-semibold text-slate-50">Module Federation</strong>
           <span className="text-[0.92em] text-slate-400">Demo</span>
           <span className="font-mono text-xs text-slate-300 border border-slate-600 rounded px-1.5 py-0.5">Host</span>
         </div>

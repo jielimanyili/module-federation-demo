@@ -31,7 +31,7 @@ const CSS = `
 }
 `;
 
-export default function ArchitectureDiagram() {
+export default function ArchitectureDiagram({ onShowHow }) {
   return (
     <>
       <style>{CSS}</style>
@@ -100,6 +100,26 @@ export default function ArchitectureDiagram() {
               <text x="16" y="80" fill="#fbbf24" fontFamily="JetBrains Mono, monospace" fontSize="11">react 18 · skew</text>
             </g>
           </svg>
+        </div>
+        <div className="px-4 pb-4 pt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm border-t border-slate-800">
+          <a
+            href="https://webpack.js.org/concepts/module-federation/"
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-1.5 text-sky-400 hover:text-sky-300"
+          >
+            what is Module Federation?
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M7 17L17 7M9 7h8v8" />
+            </svg>
+          </a>
+          <button
+            onClick={onShowHow}
+            className="inline-flex items-center gap-1.5 text-sky-400 hover:text-sky-300 cursor-pointer"
+          >
+            how I built this
+            <span aria-hidden="true">→</span>
+          </button>
         </div>
       </section>
     </>

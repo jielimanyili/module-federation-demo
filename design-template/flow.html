@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SVG Flowchart HTML Template</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ["Inter", "ui-sans-serif", "system-ui", "sans-serif"],
+            mono: ["JetBrains Mono", "ui-monospace", "SFMono-Regular", "monospace"],
+          },
+        },
+      },
+    };
+  </script>
+</head>
+<body class="min-h-screen bg-[#090d16] text-slate-100 flex items-center justify-center p-6">
+  <article
+    id="flowchart-canvas"
+    class="w-[1200px] rounded-2xl border border-slate-800 bg-[#0d1322] p-8 shadow-2xl"
+  >
+    <header class="mb-5 flex items-center justify-between border-b border-slate-800 pb-4">
+      <div>
+        <p class="font-mono text-xs uppercase tracking-[0.2em] text-sky-400">
+          Request Flow
+        </p>
+        <h1 class="mt-1 text-2xl font-semibold text-white">
+          Optimistic Seat Reservation Flowchart
+        </h1>
+      </div>
+      <span class="rounded-full border border-slate-700 bg-slate-900 px-3 py-1 font-mono text-xs text-slate-300">
+        SVG + HTML
+      </span>
+    </header>
+
+    <!-- Embedded SVG Flowchart (viewBox scales cleanly to 1x/2x PNG export) -->
+    <svg
+      viewBox="0 0 1136 460"
+      class="w-full h-auto rounded-xl border border-slate-800/80 bg-[#0a0f1c]"
+      role="img"
+      aria-label="Flowchart showing read seat version, conditional update, conflict check, retry loop, and confirmation"
+    >
+      <defs>
+        <marker
+          id="arrow"
+          viewBox="0 0 10 10"
+          refX="8.5"
+          refY="5"
+          markerWidth="7"
+          markerHeight="7"
+          orient="auto-start-reverse"
+        >
+          <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#94a3b8" />
+        </marker>
+        <marker
+          id="arrow-amber"
+          viewBox="0 0 10 10"
+          refX="8.5"
+          refY="5"
+          markerWidth="7"
+          markerHeight="7"
+          orient="auto-start-reverse"
+        >
+          <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#fbbf24" />
+        </marker>
+        <marker
+          id="arrow-emerald"
+          viewBox="0 0 10 10"
+          refX="8.5"
+          refY="5"
+          markerWidth="7"
+          markerHeight="7"
+          orient="auto-start-reverse"
+        >
+          <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#34d399" />
+        </marker>
+      </defs>
+
+      <!-- Connectors -->
+      <line x1="216" y1="130" x2="286" y2="130" stroke="#94a3b8" stroke-width="2" marker-end="url(#arrow)" />
+      <line x1="516" y1="130" x2="586" y2="130" stroke="#94a3b8" stroke-width="2" marker-end="url(#arrow)" />
+      <line x1="746" y1="130" x2="836" y2="130" stroke="#34d399" stroke-width="2" marker-end="url(#arrow-emerald)" />
+
+      <!-- Retry loop back from decision diamond to read node -->
+      <path
+        d="M 666 205 L 666 340 L 126 340 L 126 196"
+        fill="none"
+        stroke="#fbbf24"
+        stroke-width="2"
+        stroke-dasharray="6 5"
+        marker-end="url(#arrow-amber)"
+      />
+
+      <!-- Edge labels -->
+      <text x="791" y="116" text-anchor="middle" fill="#34d399" font-family="JetBrains Mono, monospace" font-size="12">
+        rows == 1
+      </text>
+      <text x="682" y="242" fill="#fbbf24" font-family="JetBrains Mono, monospace" font-size="12">
+        rows == 0
+      </text>
+      <text x="396" y="330" text-anchor="middle" fill="#fbbf24" font-family="JetBrains Mono, monospace" font-size="12">
+        re-read version &amp; retry (bounded)
+      </text>
+
+      <!-- Node 1: Read -->
+      <g transform="translate(36, 70)">
+        <rect width="180" height="120" rx="12" fill="#11192c" stroke="#38bdf8" stroke-width="1.5" />
+        <text x="16" y="30" fill="#38bdf8" font-family="JetBrains Mono, monospace" font-size="11">STEP 1</text>
+        <text x="16" y="56" fill="#ffffff" font-family="Inter, sans-serif" font-size="15" font-weight="600">Read Seat</text>
+        <text x="16" y="84" fill="#cbd5e1" font-family="JetBrains Mono, monospace" font-size="11">SELECT status,</text>
+        <text x="16" y="101" fill="#cbd5e1" font-family="JetBrains Mono, monospace" font-size="11">version FROM seats</text>
+      </g>
+
+      <!-- Node 2: CAS Update -->
+      <g transform="translate(294, 70)">
+        <rect width="222" height="120" rx="12" fill="#11192c" stroke="#64748b" stroke-width="1.5" />
+        <text x="16" y="30" fill="#94a3b8" font-family="JetBrains Mono, monospace" font-size="11">STEP 2</text>
+        <text x="16" y="56" fill="#ffffff" font-family="Inter, sans-serif" font-size="15" font-weight="600">Conditional Update</text>
+        <text x="16" y="84" fill="#cbd5e1" font-family="JetBrains Mono, monospace" font-size="11">SET version = v + 1</text>
+        <text x="16" y="101" fill="#cbd5e1" font-family="JetBrains Mono, monospace" font-size="11">WHERE id = ? AND v = ?</text>
+      </g>
+
+      <!-- Node 3: Decision Diamond -->
+      <g transform="translate(666, 130)">
+        <polygon points="0,-75 80,0 0,75 -80,0" fill="#172036" stroke="#fbbf24" stroke-width="1.5" />
+        <text x="0" y="-6" text-anchor="middle" fill="#fde68a" font-family="Inter, sans-serif" font-size="13" font-weight="600">Updated?</text>
+        <text x="0" y="14" text-anchor="middle" fill="#94a3b8" font-family="JetBrains Mono, monospace" font-size="11">rowCount</text>
+      </g>
+
+      <!-- Node 4: Success -->
+      <g transform="translate(844, 70)">
+        <rect width="256" height="120" rx="12" fill="#0d241d" stroke="#34d399" stroke-width="1.5" />
+        <text x="16" y="30" fill="#34d399" font-family="JetBrains Mono, monospace" font-size="11">COMMIT</text>
+        <text x="16" y="56" fill="#ffffff" font-family="Inter, sans-serif" font-size="15" font-weight="600">Seat Reserved</text>
+        <text x="16" y="86" fill="#a7f3d0" font-family="Inter, sans-serif" font-size="12">Return 200 OK + booking ID</text>
+      </g>
+    </svg>
+
+    <footer class="mt-4 flex items-center justify-between text-xs text-slate-400">
+      <span>Edit node coordinates in `transform="translate(x, y)"` or swap SVG paths for branching flows.</span>
+      <span class="font-mono text-slate-300">@your-handle</span>
+    </footer>
+  </article>
+</body>
+</html>

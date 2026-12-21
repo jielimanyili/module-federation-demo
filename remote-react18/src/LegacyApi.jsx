@@ -10,14 +10,14 @@ export default function LegacyApi() {
   const factory = React.createFactory('div');
 
   return (
-    <section style={{ border: '2px dashed #78716c', borderRadius: 8, margin: 12, maxWidth: 420, background: '#17171b', boxShadow: '0 4px 12px -2px rgba(0, 0, 0, 0.45)', overflow: 'hidden' }}>
-      <div style={{ background: '#0c0a09', color: '#f5f5f4', padding: '8px 14px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <span style={{ fontFamily: '"Iowan Old Style", Palatino, Georgia, serif', fontWeight: 600, letterSpacing: 0.2 }}>Remote React 18 — Legacy API</span>
-        <span style={{ fontSize: '0.75em', fontWeight: 500, background: 'rgba(251, 191, 36, 0.18)', padding: '2px 8px', borderRadius: 10 }}>⚠️ React {process.env.REACT_VERSION}</span>
+    <section style={{ border: '1px solid #1e293b', borderRadius: 12, margin: 14, maxWidth: 440, background: '#11192c', boxShadow: '0 12px 32px -12px rgba(0, 0, 0, 0.6)', overflow: 'hidden' }}>
+      <div style={{ background: '#0b101d', color: '#f8fafc', padding: '10px 16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid #1e293b' }}>
+        <span style={{ fontFamily: "'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif", fontWeight: 600 }}>Remote React 18 — Legacy API</span>
+        <span style={{ fontFamily: "'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace", fontSize: '0.72em', fontWeight: 500, color: '#fbbf24', border: '1px solid rgba(251, 191, 36, 0.35)', background: 'rgba(251, 191, 36, 0.1)', padding: '2px 10px', borderRadius: 999 }}>⚠️ React {process.env.REACT_VERSION}</span>
       </div>
-      <div style={{ padding: 14 }}>
-        <p style={{ margin: 0, color: '#d6d3d1' }}>
-          <code>React.createFactory</code>: {typeof factory === 'function' ? 'available ✓' : 'missing'}
+      <div style={{ padding: 16 }}>
+        <p style={{ margin: 0, color: '#cbd5e1' }}>
+          <code style={{ fontFamily: "'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace", background: '#020617', color: '#38bdf8', padding: '1px 6px', borderRadius: 4 }}>React.createFactory</code>: {typeof factory === 'function' ? 'available ✓' : 'missing'}
         </p>
       </div>
     </section>

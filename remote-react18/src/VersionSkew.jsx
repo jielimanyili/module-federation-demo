@@ -8,18 +8,18 @@ import React, { useState } from 'react';
 export default function VersionSkew() {
   const [count, setCount] = useState(0);
   return (
-    <section style={{ border: '1px solid #1e293b', borderRadius: 12, margin: 14, maxWidth: 440, background: '#11192c', boxShadow: '0 12px 32px -12px rgba(0, 0, 0, 0.6)', overflow: 'hidden' }}>
-      <div style={{ background: '#0b101d', color: '#f8fafc', padding: '10px 16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid #1e293b' }}>
-        <span style={{ fontFamily: "'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif", fontWeight: 600 }}>Remote React 18</span>
-        <span style={{ fontFamily: "'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace", fontSize: '0.72em', fontWeight: 500, color: '#fbbf24', border: '1px solid rgba(251, 191, 36, 0.35)', background: 'rgba(251, 191, 36, 0.1)', padding: '2px 10px', borderRadius: 999 }}>
+    <section className="border border-slate-800 rounded-xl my-3.5 max-w-[440px] bg-[#11192c] shadow-2xl overflow-hidden">
+      <div className="bg-[#0b101d] text-slate-50 px-4 py-2.5 flex items-center justify-between border-b border-slate-800">
+        <span className="font-semibold">Remote React 18</span>
+        <span className="font-mono text-xs font-medium text-amber-400 border border-amber-500/40 bg-amber-500/10 px-2.5 py-0.5 rounded-full">
           ⚠️ React {process.env.REACT_VERSION}
         </span>
       </div>
-      <div style={{ padding: 16 }}>
-        <p style={{ margin: '0 0 12px', color: '#cbd5e1' }}>
-          Declared <code style={{ fontFamily: "'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace", background: '#020617', color: '#38bdf8', padding: '1px 6px', borderRadius: 4 }}>^18.2.0</code> · Running <strong style={{ color: '#f8fafc' }}>{React.version}</strong>
+      <div className="p-4">
+        <p className="mb-3 text-slate-300">
+          Declared <code className="font-mono bg-[#020617] text-sky-400 px-1.5 py-0.5 rounded">^18.2.0</code> · Running <strong className="text-slate-50">{React.version}</strong>
         </p>
-        <button onClick={() => setCount((c) => c + 1)} style={{ background: '#fbbf24', color: '#1c1917', border: 'none', borderRadius: 8, padding: '8px 16px', fontSize: '0.92em', cursor: 'pointer', fontWeight: 500 }}>
+        <button onClick={() => setCount((c) => c + 1)} className="bg-amber-400 text-stone-900 rounded-lg px-4 py-2 text-sm font-medium cursor-pointer border-0">
           count: {count}
         </button>
       </div>

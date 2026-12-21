@@ -17,8 +17,8 @@ const RemoteLegacyApi = lazy(() => loadRemoteModule('remoteReact18', './LegacyAp
 // Every remote is wrapped in Suspense (async load) + an ErrorBoundary (failure).
 function Remote({ children }) {
   return (
-    <ErrorBoundary fallback={<div style={{ color: 'crimson' }}>Remote failed to load.</div>}>
-      <Suspense fallback={<div>Loading remote…</div>}>{children}</Suspense>
+    <ErrorBoundary fallback={<div className="text-red-400">Remote failed to load.</div>}>
+      <Suspense fallback={<div className="text-slate-400">Loading remote…</div>}>{children}</Suspense>
     </ErrorBoundary>
   );
 }
@@ -36,53 +36,25 @@ function isLoadError(error) {
   return /dynamically imported|Loading chunk|Failed to fetch|ChunkLoadError|Cannot find module/i.test(msg);
 }
 
-const SANS = "'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif";
-const MONO = "'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
-
-const cardStyle = {
-  border: '1px solid #1e293b',
-  borderRadius: 12,
-  margin: 14,
-  maxWidth: 440,
-  background: '#11192c',
-  boxShadow: '0 12px 32px -12px rgba(0, 0, 0, 0.6)',
-  overflow: 'hidden',
-};
-const headerStyle = {
-  background: '#0b101d',
-  color: '#f8fafc',
-  padding: '10px 16px',
-  display: 'flex',
-  justifyContent: 'space-between',
-  alignItems: 'center',
-  borderBottom: '1px solid #1e293b',
-};
-const titleStyle = {
-  fontFamily: SANS,
-  fontWeight: 600,
-  letterSpacing: -0.01,
-};
-const baseBadge = {
-  fontFamily: MONO,
-  fontSize: '0.72em',
-  fontWeight: 500,
-  padding: '2px 10px',
-  borderRadius: 999,
-};
-const neutralBadge = { ...baseBadge, color: '#cbd5e1', border: '1px solid rgba(148, 163, 184, 0.28)', background: 'rgba(148, 163, 184, 0.08)' };
-const warnBadge = { ...baseBadge, color: '#fbbf24', border: '1px solid rgba(251, 191, 36, 0.35)', background: 'rgba(251, 191, 36, 0.1)' };
-const errorBadge = { ...baseBadge, color: '#f87171', border: '1px solid rgba(248, 113, 113, 0.35)', background: 'rgba(248, 113, 113, 0.1)' };
+const CARD = 'border border-slate-800 rounded-xl my-3.5 max-w-[440px] bg-[#11192c] shadow-2xl overflow-hidden';
+const CARD_HEADER = 'bg-[#0b101d] text-slate-50 px-4 py-2.5 flex items-center justify-between border-b border-slate-800';
+const CARD_TITLE = 'font-semibold';
+const CODE = 'font-mono text-sky-400';
+const BADGE_BASE = 'font-mono text-xs font-medium px-2.5 py-0.5 rounded-full border';
+const BADGE_NEUTRAL = `${BADGE_BASE} text-slate-300 border-slate-600 bg-slate-800/50`;
+const BADGE_WARN = `${BADGE_BASE} text-amber-400 border-amber-500/40 bg-amber-500/10`;
+const BADGE_ERROR = `${BADGE_BASE} text-red-400 border-red-500/40 bg-red-500/10`;
 
 function LoadErrorCard({ name }) {
   return (
-    <section style={cardStyle}>
-      <div style={headerStyle}>
-        <span style={titleStyle}>{name}</span>
-        <span style={errorBadge}>⚠️ unreachable</span>
+    <section className={CARD}>
+      <div className={CARD_HEADER}>
+        <span className={CARD_TITLE}>{name}</span>
+        <span className={BADGE_ERROR}>⚠️ unreachable</span>
       </div>
-      <div style={{ padding: 14 }}>
-        <p style={{ margin: 0, color: '#d6d3d1' }}>
-          <code>remoteEntry.js</code> could not be fetched — the host degrades this region instead of crashing.
+      <div className="p-4">
+        <p className="text-slate-300">
+          <code className={CODE}>remoteEntry.js</code> could not be fetched — the host degrades this region instead of crashing.
         </p>
       </div>
     </section>
@@ -91,15 +63,15 @@ function LoadErrorCard({ name }) {
 
 function TwoReactsCard() {
   return (
-    <section style={cardStyle}>
-      <div style={headerStyle}>
-        <span style={titleStyle}>Remote React 18</span>
-        <span style={errorBadge}>⚠️ two Reacts</span>
+    <section className={CARD}>
+      <div className={CARD_HEADER}>
+        <span className={CARD_TITLE}>Remote React 18</span>
+        <span className={BADGE_ERROR}>⚠️ two Reacts</span>
       </div>
-      <div style={{ padding: 14 }}>
-        <p style={{ margin: 0, color: '#d6d3d1' }}>
-          Built without <code>singleton</code> sharing, so it loaded a second React instance
-          and its hook call failed. Fix: share <code>react</code> as a singleton.
+      <div className="p-4">
+        <p className="text-slate-300">
+          Built without <code className={CODE}>singleton</code> sharing, so it loaded a second React instance
+          and its hook call failed. Fix: share <code className={CODE}>react</code> as a singleton.
         </p>
       </div>
     </section>
@@ -108,15 +80,15 @@ function TwoReactsCard() {
 
 function RegressionCard() {
   return (
-    <section style={cardStyle}>
-      <div style={headerStyle}>
-        <span style={titleStyle}>Remote React 18 — Legacy API</span>
-        <span style={warnBadge}>⚠️ running React {process.env.REACT_VERSION}</span>
+    <section className={CARD}>
+      <div className={CARD_HEADER}>
+        <span className={CARD_TITLE}>Remote React 18 — Legacy API</span>
+        <span className={BADGE_WARN}>⚠️ running React {process.env.REACT_VERSION}</span>
       </div>
-      <div style={{ padding: 14 }}>
-        <p style={{ margin: 0, color: '#d6d3d1' }}>
-          <strong style={{ color: '#f5f5f4' }}>Regression:</strong> this remote calls{' '}
-          <code>React.createFactory</code>, removed in React 19. Built for 18, running on 19 —
+      <div className="p-4">
+        <p className="text-slate-300">
+          <strong className="text-slate-50">Regression:</strong> this remote calls{' '}
+          <code className={CODE}>React.createFactory</code>, removed in React 19. Built for 18, running on 19 —
           it throws even though the singleton "succeeded."
         </p>
       </div>
@@ -124,16 +96,12 @@ function RegressionCard() {
   );
 }
 
-function navLinkStyle(isActive, ok = true) {
-  return {
-    padding: '12px 14px',
-    color: isActive ? '#f8fafc' : '#94a3b8',
-    fontWeight: isActive ? 600 : 400,
-    textDecoration: 'none',
-    borderBottom: isActive ? '3px solid #38bdf8' : '3px solid transparent',
-    opacity: ok ? 1 : 0.4,
-    pointerEvents: ok ? 'auto' : 'none',
-  };
+function navLinkClass(isActive, ok = true) {
+  return `px-3.5 py-3 text-sm no-underline ${
+    isActive
+      ? 'text-slate-50 font-semibold border-b-[3px] border-sky-400'
+      : 'text-slate-400 border-b-[3px] border-transparent'
+  } ${ok ? '' : 'opacity-40 pointer-events-none'}`;
 }
 
 // Wraps the version-skew remote. On a load failure show "unreachable"; on the real
@@ -141,7 +109,7 @@ function navLinkStyle(isActive, ok = true) {
 function VersionSkewDemo() {
   return (
     <ErrorBoundary fallback={(error) => (isLoadError(error) ? <LoadErrorCard name="Remote React 18" /> : <TwoReactsCard />)}>
-      <Suspense fallback={<div>Loading remote-react18…</div>}>
+      <Suspense fallback={<div className="text-slate-400">Loading remote-react18…</div>}>
         <RemoteVersionSkew />
       </Suspense>
     </ErrorBoundary>
@@ -153,7 +121,7 @@ function VersionSkewDemo() {
 function LegacyApiDemo() {
   return (
     <ErrorBoundary fallback={(error) => (isLoadError(error) ? <LoadErrorCard name="Remote React 18 — Legacy API" /> : <RegressionCard />)}>
-      <Suspense fallback={<div>Loading remote-react18…</div>}>
+      <Suspense fallback={<div className="text-slate-400">Loading remote-react18…</div>}>
         <RemoteLegacyApi />
       </Suspense>
     </ErrorBoundary>
@@ -163,7 +131,7 @@ function LegacyApiDemo() {
 function Home({ user }) {
   return (
     <div>
-      <h2 style={{ fontFamily: SANS, fontSize: '1.6rem', fontWeight: 600, color: '#f8fafc' }}>Home</h2>
+      <h2 className="text-2xl font-semibold text-slate-50">Home</h2>
       <p>Loaded at runtime from separate origins:</p>
       <Remote>
         <RemoteButton label="Button from remote-a" onClick={() => console.log('clicked')} />
@@ -189,18 +157,18 @@ export default function App() {
 
   return (
     <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
-      <header style={{ background: '#0b101d', color: '#f8fafc', padding: '14px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: '1px solid #1e293b' }}>
-        <div style={{ display: 'flex', alignItems: 'baseline', gap: 10 }}>
-          <strong style={{ fontFamily: SANS, fontSize: '1.3em', letterSpacing: -0.01 }}>Host</strong>
-          <span style={{ opacity: 0.55, fontSize: '0.92em' }}>— Module Federation demo</span>
+      <header className="bg-[#0b101d] text-slate-50 px-5 py-3.5 flex items-center justify-between border-b border-slate-800">
+        <div className="flex items-baseline gap-2.5">
+          <strong className="text-[1.3em] font-semibold">Host</strong>
+          <span className="opacity-60 text-[0.92em]">— Module Federation demo</span>
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <span style={{ fontSize: '0.85em', fontWeight: 500, opacity: 0.9 }}>{user ? `👤 ${user.name}` : '…'}</span>
-          <span style={neutralBadge}>React {process.env.REACT_VERSION}</span>
+        <div className="flex items-center gap-2.5">
+          <span className="text-[0.85em] font-medium opacity-90">{user ? `👤 ${user.name}` : '…'}</span>
+          <span className={BADGE_NEUTRAL}>React {process.env.REACT_VERSION}</span>
         </div>
       </header>
-      <nav style={{ padding: '0 20px', borderBottom: '1px solid #1e293b', background: '#0b101d', display: 'flex' }}>
-        <NavLink to="/" end style={({ isActive }) => navLinkStyle(isActive)}>
+      <nav className="px-5 border-b border-slate-800 bg-[#0b101d] flex">
+        <NavLink to="/" end className={({ isActive }) => navLinkClass(isActive)}>
           Home
         </NavLink>
         {links.map((l) => {
@@ -211,7 +179,7 @@ export default function App() {
               key={l.to}
               to={l.to}
               onClick={(e) => !ok && e.preventDefault()}
-              style={({ isActive }) => navLinkStyle(isActive, ok)}
+              className={({ isActive }) => navLinkClass(isActive, ok)}
             >
               {l.label}
               {s !== 'ok' ? ` (${statusLabel(s)})` : ''}
@@ -219,7 +187,7 @@ export default function App() {
           );
         })}
       </nav>
-      <main style={{ padding: 20, background: '#0d1322' }}>
+      <main className="p-5 bg-[#0d1322]">
         <Routes>
           {/* Deep links mount a remote per route — see DESIGN.md §3. */}
           <Route path="/" element={<Home user={user} />} />

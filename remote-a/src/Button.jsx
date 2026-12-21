@@ -4,13 +4,13 @@ import React from 'react';
 // contract (DESIGN.md §5): the host passes data in, the remote stays isolated.
 export default function Button({ label = 'Button', onClick }) {
   return (
-    <section style={{ border: '1px solid #1e293b', borderRadius: 12, margin: 14, maxWidth: 440, background: '#11192c', boxShadow: '0 12px 32px -12px rgba(0, 0, 0, 0.6)', overflow: 'hidden' }}>
-      <div style={{ background: '#0b101d', color: '#f8fafc', padding: '10px 16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid #1e293b' }}>
-        <span style={{ fontFamily: "'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif", fontWeight: 600 }}>Remote A</span>
-        <span style={{ fontFamily: "'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace", fontSize: '0.72em', fontWeight: 500, color: '#cbd5e1', border: '1px solid rgba(148, 163, 184, 0.28)', background: 'rgba(148, 163, 184, 0.08)', padding: '2px 10px', borderRadius: 999 }}>React {process.env.REACT_VERSION}</span>
+    <section className="border border-slate-800 rounded-xl my-3.5 max-w-[440px] bg-[#11192c] shadow-2xl overflow-hidden">
+      <div className="bg-[#0b101d] text-slate-50 px-4 py-2.5 flex items-center justify-between border-b border-slate-800">
+        <span className="font-semibold">Remote A</span>
+        <span className="font-mono text-xs font-medium text-slate-300 border border-slate-600 bg-slate-800/50 px-2.5 py-0.5 rounded-full">React {process.env.REACT_VERSION}</span>
       </div>
-      <div style={{ padding: 16 }}>
-        <button onClick={onClick} style={{ background: '#fbbf24', color: '#1c1917', border: 'none', borderRadius: 8, padding: '8px 16px', fontSize: '0.92em', cursor: 'pointer', fontWeight: 500 }}>
+      <div className="p-4">
+        <button onClick={onClick} className="bg-amber-400 text-stone-900 rounded-lg px-4 py-2 text-sm font-medium cursor-pointer border-0">
           {label}
         </button>
       </div>

@@ -1,4 +1,4 @@
-import React, { lazy, Suspense, useState } from 'react';
+import React, { lazy, Suspense, useState, useRef, useEffect } from 'react';
 import { BrowserRouter, Routes, Route, NavLink } from 'react-router-dom';
 import ErrorBoundary from './ErrorBoundary';
 import useRemoteHealth from './useRemoteHealth';
@@ -44,6 +44,7 @@ const BADGE_BASE = 'font-mono text-xs font-medium px-2.5 py-0.5 rounded-full bor
 const BADGE_NEUTRAL = `${BADGE_BASE} text-slate-300 border-slate-600 bg-slate-800/50`;
 const BADGE_WARN = `${BADGE_BASE} text-amber-400 border-amber-500/40 bg-amber-500/10`;
 const BADGE_ERROR = `${BADGE_BASE} text-red-400 border-red-500/40 bg-red-500/10`;
+const FOCUSABLE = 'a[href], button:not([disabled]), input, select, textarea, [tabindex]:not([tabindex="-1"])';
 
 function LoadErrorCard({ name }) {
   return (
@@ -178,6 +179,51 @@ export default function App() {
   const health = useRemoteHealth(REMOTES);
   const user = useUser(); // host owns the session profile (cookie -> /me -> prop)
   const [showHow, setShowHow] = useState(false);
+  const drawerRef = useRef(null);
+  const triggerRef = useRef(null);
+
+  // ESC to close + focus trap while the "How I built this" drawer is open.
+  useEffect(() => {
+    if (!showHow) return;
+
+    const drawer = drawerRef.current;
+    drawer?.querySelector('button')?.focus();
+
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        setShowHow(false);
+        return;
+      }
+      if (e.key !== 'Tab' || !drawer) return;
+
+      const focusables = Array.from(drawer.querySelectorAll(FOCUSABLE));
+      if (focusables.length === 0) return;
+      const firstEl = focusables[0];
+      const lastEl = focusables[focusables.length - 1];
+      const active = document.activeElement;
+
+      // If focus escaped the drawer, pull it back in.
+      if (!drawer.contains(active)) {
+        e.preventDefault();
+        firstEl.focus();
+        return;
+      }
+      if (e.shiftKey && active === firstEl) {
+        e.preventDefault();
+        lastEl.focus();
+      } else if (!e.shiftKey && active === lastEl) {
+        e.preventDefault();
+        firstEl.focus();
+      }
+    };
+
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('keydown', onKeyDown);
+      triggerRef.current?.focus();
+    };
+  }, [showHow]);
 
   const links = [
     { to: '/a', name: 'remoteA', label: 'Remote A' },
@@ -196,6 +242,7 @@ export default function App() {
           <span className="text-[0.85em] font-medium opacity-90">{user ? `👤 ${user.name}` : '…'}</span>
           <span className={BADGE_NEUTRAL}>React {process.env.REACT_VERSION}</span>
           <button
+            ref={triggerRef}
             onClick={() => setShowHow((v) => !v)}
             className="font-mono text-xs font-medium text-sky-400 border border-sky-500/40 bg-sky-500/10 px-3 py-1.5 rounded-full cursor-pointer hover:bg-sky-500/20"
           >
@@ -253,6 +300,7 @@ export default function App() {
         className={`fixed inset-0 z-40 bg-black/50 transition-opacity duration-300 ${showHow ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
       />
       <aside
+        ref={drawerRef}
         role="dialog"
         aria-modal="true"
         aria-label="How I built this"

@@ -2,19 +2,16 @@ import React, { lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route, NavLink } from 'react-router-dom';
 import ErrorBoundary from './ErrorBoundary';
 import useRemoteHealth from './useRemoteHealth';
+import { loadRemoteModule } from './loadRemote';
 
-const REMOTES = [
-  { name: 'remoteA', url: process.env.REMOTE_A_ENTRY },
-  { name: 'remoteB', url: process.env.REMOTE_B_ENTRY },
-  { name: 'remoteReact18', url: process.env.REMOTE_REACT18_ENTRY },
-];
+const REMOTES = process.env.REMOTES_REGISTRY;
 
-// Lazily load remote modules at runtime. This triggers the network fetch of
-// each remote's remoteEntry.js and then the exposed component.
-const RemoteButton = lazy(() => import('remoteA/Button'));
-const RemotePanel = lazy(() => import('remoteB/Panel'));
-const RemoteVersionSkew = lazy(() => import('remoteReact18/VersionSkew'));
-const RemoteLegacyApi = lazy(() => import('remoteReact18/LegacyApi'));
+// Lazily load remote modules at runtime via the dynamic loader (version.json ->
+// remoteEntry.js -> container.get). No build-time `remotes` config here.
+const RemoteButton = lazy(() => loadRemoteModule('remoteA', './Button'));
+const RemotePanel = lazy(() => loadRemoteModule('remoteB', './Panel'));
+const RemoteVersionSkew = lazy(() => loadRemoteModule('remoteReact18', './VersionSkew'));
+const RemoteLegacyApi = lazy(() => loadRemoteModule('remoteReact18', './LegacyApi'));
 
 // Every remote is wrapped in Suspense (async load) + an ErrorBoundary (failure).
 function Remote({ children }) {

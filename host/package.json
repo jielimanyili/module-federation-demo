@@ -2,7 +2,10 @@
   "name": "mf-host",
   "version": "1.0.0",
   "private": true,
+  "mfName": "Host",
+  "mfId": "host",
   "scripts": {
+    "prestart": "node ../scripts/write-version-json.mjs . public",
     "start": "webpack serve --port 3001",
     "build": "webpack --mode production"
   },

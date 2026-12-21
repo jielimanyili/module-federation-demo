@@ -29,16 +29,25 @@ REMOTE_A_PATH="${REMOTE_A_ENTRY%/remoteEntry.js}/"
 REMOTE_B_PATH="${REMOTE_B_ENTRY%/remoteEntry.js}/"
 REMOTE_REACT18_PATH="${REMOTE_REACT18_ENTRY%/remoteEntry.js}/"
 
+# Base URLs (no trailing slash) for the host's runtime registry — the loader
+# appends `/version.json` and `/remoteEntry.js`.
+REMOTE_A_BASE="${REMOTE_A_ENTRY%/remoteEntry.js}"
+REMOTE_B_BASE="${REMOTE_B_ENTRY%/remoteEntry.js}"
+REMOTE_REACT18_BASE="${REMOTE_REACT18_ENTRY%/remoteEntry.js}"
+
 echo "==> 3/3 Build + upload"
-(cd remote-a && PUBLIC_PATH="$REMOTE_A_PATH" npm run build)
-(cd remote-b && PUBLIC_PATH="$REMOTE_B_PATH" npm run build)
-(cd remote-react18 && PUBLIC_PATH="$REMOTE_REACT18_PATH" npm run build)
+# Build each app, then write its version.json (from package.json) into dist/ so
+# the host's runtime loader can read { version, react } without a rebuild.
+(cd remote-a && PUBLIC_PATH="$REMOTE_A_PATH" npm run build && node ../scripts/write-version-json.mjs . dist)
+(cd remote-b && PUBLIC_PATH="$REMOTE_B_PATH" npm run build && node ../scripts/write-version-json.mjs . dist)
+(cd remote-react18 && PUBLIC_PATH="$REMOTE_REACT18_PATH" npm run build && node ../scripts/write-version-json.mjs . dist)
 (cd host \
   && PUBLIC_PATH="${HOST_URL}/" \
-  REMOTE_A_URL="remoteA@${REMOTE_A_ENTRY}" \
-  REMOTE_B_URL="remoteB@${REMOTE_B_ENTRY}" \
-  REMOTE_REACT18_URL="remoteReact18@${REMOTE_REACT18_ENTRY}" \
-  npm run build)
+  REMOTE_A_BASE="$REMOTE_A_BASE" \
+  REMOTE_B_BASE="$REMOTE_B_BASE" \
+  REMOTE_REACT18_BASE="$REMOTE_REACT18_BASE" \
+  npm run build \
+  && node ../scripts/write-version-json.mjs . dist)
 
 aws s3 sync remote-a/dist "s3://${BUCKET_A}"   --profile "$AWS_PROFILE" --delete
 aws s3 sync remote-b/dist "s3://${BUCKET_B}"   --profile "$AWS_PROFILE" --delete

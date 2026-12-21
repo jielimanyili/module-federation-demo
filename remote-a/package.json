@@ -2,7 +2,10 @@
   "name": "mf-remote-a",
   "version": "1.0.0",
   "private": true,
+  "mfName": "Remote A",
+  "mfId": "remoteA",
   "scripts": {
+    "prestart": "node ../scripts/write-version-json.mjs . public",
     "start": "webpack serve --port 3002",
     "build": "webpack --mode production"
   },

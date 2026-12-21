@@ -11,6 +11,7 @@ production: cross-origin runtime loading, shared singletons, and the tradeoffs.
 
 - **Host + 3 remotes**, each built and deployed independently.
 - **Cross-origin runtime loading** — the host fetches `remoteEntry.js` from another origin.
+- **Dynamic remotes** — each app ships a `version.json`; the host reads each remote's version at runtime (no host rebuild on remote release) — see ADR-0007.
 - **Shared `react` / `react-dom` as singletons** (the "one React" guarantee).
 - **Lazy loading** (`React.lazy`) + `Suspense` + error boundary.
 - **Version skew** — a React 18 remote vs the React 19 host, demonstrated live (DESIGN.md §2).
@@ -25,6 +26,8 @@ module-federation-demo/
 ├── remote-b/             # second remote
 ├── remote-react18/       # React 18 remote — live version-skew demo
 ├── terraform/            # S3 + CloudFront + CORS (IaC)
+├── scripts/              # build-time version.json generator
+├── e2e/                  # Puppeteer runtime checks (version-skew)
 ├── ARCHITECTURE.md       # topology + runtime flow + deployment diagram
 ├── DESIGN.md             # goals, alternatives, and the depth sections
 └── docs/adr/             # decision records

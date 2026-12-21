@@ -76,11 +76,11 @@ async function main() {
   const deadline = Date.now() + 20000;
   while (Date.now() < deadline) {
     bodyText = await page.evaluate(() => document.body.innerText);
-    if (bodyText.includes('Running React') || bodyText.includes('two Reacts')) break;
+    if (bodyText.includes('Running ') || bodyText.includes('two Reacts')) break;
     await sleep(300);
   }
 
-  const runningReact = bodyText.match(/Running React:\s*([^\s]+)/)?.[1] ?? '(not found)';
+  const runningReact = bodyText.match(/Running\s+([\d.]+)/)?.[1] ?? '(not found)';
   const hasErrorFallback = bodyText.includes('two Reacts');
 
   await page.screenshot({

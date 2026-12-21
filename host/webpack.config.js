@@ -7,15 +7,14 @@ const path = require('path');
 const remotesConfig = require('./remotes.json');
 const reactVersion = require('react/package.json').version;
 
-// Production URLs come from env (set by the S3+CloudFront deploy); dev falls back to remotes.json.
-const remoteAUrl = process.env.REMOTE_A_URL || `remoteA@${remotesConfig.remoteA}`;
-const remoteBUrl = process.env.REMOTE_B_URL || `remoteB@${remotesConfig.remoteB}`;
-const remoteReact18Url = process.env.REMOTE_REACT18_URL || `remoteReact18@${remotesConfig.remoteReact18}`;
-
-// Plain entry URLs (no "name@" prefix) for the host's health-check hook.
-const remoteAEntry = remoteAUrl.split('@').slice(1).join('@');
-const remoteBEntry = remoteBUrl.split('@').slice(1).join('@');
-const remoteReact18Entry = remoteReact18Url.split('@').slice(1).join('@');
+// Runtime registry (id -> baseUrl). Base URLs are stable identity; the *version*
+// is read from each remote's version.json at runtime (dynamic remotes). Dev falls
+// back to remotes.json (localhost); prod overrides via env.
+const registry = [
+  { id: 'remoteA', baseUrl: process.env.REMOTE_A_BASE || remotesConfig.remoteA },
+  { id: 'remoteB', baseUrl: process.env.REMOTE_B_BASE || remotesConfig.remoteB },
+  { id: 'remoteReact18', baseUrl: process.env.REMOTE_REACT18_BASE || remotesConfig.remoteReact18 },
+];
 
 module.exports = {
   entry: './src/index.js',
@@ -50,18 +49,14 @@ module.exports = {
   },
   plugins: [
     new webpack.DefinePlugin({
-      'process.env.REMOTE_A_ENTRY': JSON.stringify(remoteAEntry),
-      'process.env.REMOTE_B_ENTRY': JSON.stringify(remoteBEntry),
-      'process.env.REMOTE_REACT18_ENTRY': JSON.stringify(remoteReact18Entry),
+      'process.env.REMOTES_REGISTRY': JSON.stringify(registry),
       'process.env.REACT_VERSION': JSON.stringify(reactVersion),
     }),
     new ModuleFederationPlugin({
       name: 'host',
-      remotes: {
-        remoteA: remoteAUrl,
-        remoteB: remoteBUrl,
-        remoteReact18: remoteReact18Url,
-      },
+      // No `remotes` here — remotes are resolved at runtime via loadRemote.js
+      // (version.json -> remoteEntry.js), so the host never rebuilds when a
+      // remote's version changes.
       shared: {
         react: { singleton: true, eager: true },
         'react-dom': { singleton: true, eager: true },

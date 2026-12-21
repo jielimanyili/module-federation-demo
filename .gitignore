@@ -22,3 +22,6 @@ terraform.tfstate.*
 
 # e2e screenshots
 e2e/*.png
+
+# generated version manifest (dev servers serve it from public/)
+**/public/version.json

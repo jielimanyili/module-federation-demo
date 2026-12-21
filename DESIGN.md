@@ -120,25 +120,30 @@ URL**, so there is never staleness — no invalidation, no revalidation.
   the version from a config).
 - **Fit:** good when remote releases are infrequent and coordinated.
 
-### Advanced pattern 2 — dynamic remotes / runtime manifest
+### Advanced pattern 2 — dynamic remotes / runtime manifest — **now implemented** (ADR-0007)
 
-Don't hardcode remote URLs in the webpack config. At runtime the host fetches a
-small **manifest** (JSON) listing the *current* remote URLs, then loads each
-`remoteEntry.js` from there:
+Don't hardcode remote URLs in the webpack config. Instead each app ships a
+self-describing **`version.json`** (`{ version, name, id, react }`), and the host
+resolves the *version* at runtime while keeping the *base URL* static:
 
 ```js
-// pseudo — load a remote whose URL is resolved at runtime
-const loadRemote = (name, url) =>
-  new Promise((resolve, reject) => {
-    __webpack_require__.l(url, (event) => {
-      event.type === 'load' ? resolve(globalThis[name]) : reject(event);
-    }, name);
-  });
+// host/src/loadRemote.js — load a remote whose version is read at runtime
+export async function loadRemoteModule(id, modulePath) {
+  const { baseUrl } = registry.find((r) => r.id === id);
+  const manifest = await (await fetch(`${baseUrl}/version.json`)).json(); // { react, ... }
+  if (!window[id]) await loadScript(`${baseUrl}/remoteEntry.js`);
+  await __webpack_require__.I('default');                       // init host share scope
+  await window[id].init(__webpack_require__.S.default);         // join the singleton
+  const factory = await window[id].get(modulePath);
+  return factory();
+}
 ```
 
 - **Win:** remotes deploy independently; the host picks up new versions without
-  a rebuild (just update the manifest).
-- **Cost:** more runtime machinery — error handling, load ordering, version-skew
-  detection, and a manifest to host and version.
+  a rebuild (the version is read from `version.json` at runtime). The `react`
+  field enables a fail-fast skew check (warn, not block) — see ADR-0007.
+- **Cost:** more runtime machinery — the loader replicates webpack's native
+  remote-loading semantics (share scope = `__webpack_require__.S`/`.I` in
+  webpack 5.114), plus dedup of concurrent loads and error handling.
 - **Fit:** the "correct" architecture at scale, when teams ship independently.
 

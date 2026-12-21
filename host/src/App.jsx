@@ -1,4 +1,4 @@
-import React, { lazy, Suspense } from 'react';
+import React, { lazy, Suspense, useState } from 'react';
 import { BrowserRouter, Routes, Route, NavLink } from 'react-router-dom';
 import ErrorBoundary from './ErrorBoundary';
 import useRemoteHealth from './useRemoteHealth';
@@ -96,6 +96,41 @@ function RegressionCard() {
   );
 }
 
+function HowItWasBuilt() {
+  const items = [
+    { t: 'Shared singletons', d: 'react / react-dom shared as singletons — one React. A React 18 remote proves the version-skew failure mode (ADR-0006).' },
+    { t: 'Dynamic remotes', d: 'Each app ships a version.json; the host reads the version at runtime — no host rebuild on a remote release (ADR-0007).' },
+    { t: 'Cache-busting', d: 'remoteEntry.js?v=<git-commit> (immutable per commit); version.json + index.html stay no-cache as the pointer.' },
+    { t: 'Failure isolation', d: 'Suspense + error boundaries that distinguish "unreachable" from "rendered but crashed".' },
+    { t: 'No shared state', d: 'Props / events / URL only. Login user = cookie → /me → prop, not a federated store (ADR-0004).' },
+    { t: 'Cross-origin', d: 'CORS via a CloudFront response-headers policy + Origin Access Control on private buckets.' },
+    { t: 'Webpack gotchas', d: 'concatenateModules: false + mangle: false — else the shared-module runtime silently breaks.' },
+  ];
+  return (
+    <section className="border border-slate-800 rounded-xl my-3.5 bg-[#11192c] shadow-2xl overflow-hidden">
+      <div className={CARD_HEADER}>
+        <span className="font-semibold">How I built this</span>
+        <span className={BADGE_NEUTRAL}>7 decisions</span>
+      </div>
+      <div className="p-4 grid grid-cols-1 md:grid-cols-2 gap-3">
+        {items.map((it, i) => (
+          <div key={it.t} className="rounded-lg border border-slate-800 bg-[#0b101d] p-3">
+            <div className="text-sm font-semibold text-slate-50">{i + 1}. {it.t}</div>
+            <p className="mt-1 text-xs leading-relaxed text-slate-400">{it.d}</p>
+          </div>
+        ))}
+      </div>
+      <div className="px-4 pb-4 text-xs text-slate-400">
+        Repo:{' '}
+        <a href="https://github.com/jielimanyili/module-federation-demo" target="_blank" rel="noreferrer" className="text-sky-400 underline">
+          github.com/jielimanyili/module-federation-demo
+        </a>
+        {' · '}Decisions: <code className={CODE}>docs/adr/</code> (0001–0007)
+      </div>
+    </section>
+  );
+}
+
 function navLinkClass(isActive, ok = true) {
   return `px-3.5 py-3 text-sm no-underline ${
     isActive
@@ -148,6 +183,7 @@ function Home({ user }) {
 export default function App() {
   const health = useRemoteHealth(REMOTES);
   const user = useUser(); // host owns the session profile (cookie -> /me -> prop)
+  const [showHow, setShowHow] = useState(false);
 
   const links = [
     { to: '/a', name: 'remoteA', label: 'Remote A' },
@@ -165,6 +201,12 @@ export default function App() {
         <div className="flex items-center gap-2.5">
           <span className="text-[0.85em] font-medium opacity-90">{user ? `👤 ${user.name}` : '…'}</span>
           <span className={BADGE_NEUTRAL}>React {process.env.REACT_VERSION}</span>
+          <button
+            onClick={() => setShowHow((v) => !v)}
+            className="font-mono text-xs font-medium text-sky-400 border border-sky-500/40 bg-sky-500/10 px-3 py-1.5 rounded-full cursor-pointer hover:bg-sky-500/20"
+          >
+            {showHow ? 'Hide how' : 'How I built this'}
+          </button>
         </div>
       </header>
       <nav className="px-5 border-b border-slate-800 bg-[#0b101d] flex">
@@ -188,6 +230,7 @@ export default function App() {
         })}
       </nav>
       <main className="p-5 bg-[#0d1322]">
+        {showHow && <HowItWasBuilt />}
         <Routes>
           {/* Deep links mount a remote per route — see DESIGN.md §3. */}
           <Route path="/" element={<Home user={user} />} />

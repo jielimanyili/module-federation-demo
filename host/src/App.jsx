@@ -159,11 +159,11 @@ function LegacyApiDemo() {
   );
 }
 
-function Home({ user }) {
+function Home({ user, onShowHow }) {
   return (
     <div>
       <h2 className="text-2xl font-semibold text-slate-50">Home</h2>
-      <ArchitectureDiagram onShowHow={() => setShowHow(true)} />
+      <ArchitectureDiagram onShowHow={onShowHow} />
       <p>Loaded at runtime from separate origins:</p>
       <Remote>
         <RemoteButton label="Button from remote-a" onClick={() => console.log('clicked')} />
@@ -276,7 +276,7 @@ export default function App() {
       <main className="p-5 bg-[#0d1322]">
         <Routes>
           {/* Deep links mount a remote per route — see DESIGN.md §3. */}
-          <Route path="/" element={<Home user={user} />} />
+          <Route path="/" element={<Home user={user} onShowHow={() => setShowHow(true)} />} />
           <Route
             path="/a"
             element={

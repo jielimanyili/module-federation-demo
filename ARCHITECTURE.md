@@ -5,19 +5,13 @@
 One **host** consumes three **remotes**. Each app is a separate Webpack 5 build,
 deployed to its own origin.
 
-```
-                ┌───────────────────┐
-                │       host         │  (react 19, react-router)
-                └─────────┬─────────┘
-        remotes:          │  loadRemoteModule()
-        ┌─────────────────┼───────────────────────┐
-        ▼                 ▼                       ▼
-┌───────────────┐ ┌───────────────┐ ┌──────────────────────┐
-│    remote-a    │ │    remote-b    │ │   remote-react18     │
-│  exposes      │ │  exposes      │ │  exposes VersionSkew  │
-│  Button       │ │  Panel        │ │  + LegacyApi          │
-│  (react 19)   │ │  (react 19)   │ │  (react 18)           │
-└───────────────┘ └───────────────┘ └──────────────────────┘
+```mermaid
+flowchart TB
+    host["host<br/>(react 19 · react-router)"]
+
+    host -->|loadRemoteModule()| a["remote-a<br/>exposes Button<br/>(react 19)"]
+    host -->|loadRemoteModule()| b["remote-b<br/>exposes Panel<br/>(react 19)"]
+    host -->|loadRemoteModule()| r18["remote-react18<br/>exposes VersionSkew + LegacyApi<br/>(react 18)"]
 ```
 
 ## Runtime flow
@@ -79,12 +73,16 @@ reached only via Origin Access Control.
 
 ## Deployment topology (AWS)
 
-```
-remote-a       → S3 bucket → CloudFront → https://dXXXX.cloudfront.net/remoteEntry.js
-remote-b       → S3 bucket → CloudFront → https://dYYYY.cloudfront.net/remoteEntry.js
-remote-react18 → S3 bucket → CloudFront → https://dWWWW.cloudfront.net/remoteEntry.js
-host           → S3 bucket → CloudFront → https://dZZZZ.cloudfront.net/
-                         ↑ host registry points at the three CloudFront base URLs
+```mermaid
+flowchart LR
+    A["remote-a"] --> A1["S3 bucket"] --> A2["CloudFront"] --> A3["https://dXXXX…/remoteEntry.js"]
+    B["remote-b"] --> B1["S3 bucket"] --> B2["CloudFront"] --> B3["https://dYYYY…/remoteEntry.js"]
+    R["remote-react18"] --> R1["S3 bucket"] --> R2["CloudFront"] --> R3["https://dWWWW…/remoteEntry.js"]
+    H["host"] --> H1["S3 bucket"] --> H2["CloudFront"] --> H3["https://dZZZZ…/"]
+
+    reg["host registry"] -.->|points at| A3
+    reg -.->|points at| B3
+    reg -.->|points at| R3
 ```
 
 Four buckets + four distributions = four independent deploy targets. Provisioned

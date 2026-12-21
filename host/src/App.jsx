@@ -235,8 +235,17 @@ export default function App() {
     <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
       <header className="bg-[#0b101d] text-slate-50 px-5 py-3.5 flex items-center justify-between border-b border-slate-800">
         <div className="flex items-baseline gap-2.5">
-          <strong className="text-[1.3em] font-semibold">Host</strong>
-          <span className="opacity-60 text-[0.92em]">— Module Federation demo</span>
+          <a
+            href="https://webpack.js.org/concepts/module-federation/"
+            target="_blank"
+            rel="noreferrer"
+            title="Module Federation — webpack docs"
+            className="text-[1.3em] font-semibold text-slate-50 hover:text-sky-400"
+          >
+            Module Federation
+          </a>
+          <span className="text-[0.92em] text-slate-400">Demo</span>
+          <span className="font-mono text-xs text-slate-300 border border-slate-600 rounded px-1.5 py-0.5">Host</span>
         </div>
         <div className="flex items-center gap-2.5">
           <span className="text-[0.85em] font-medium opacity-90">{user ? `👤 ${user.name}` : '…'}</span>
@@ -244,7 +253,7 @@ export default function App() {
           <button
             ref={triggerRef}
             onClick={() => setShowHow((v) => !v)}
-            className="font-mono text-xs font-medium text-sky-400 border border-sky-500/40 bg-sky-500/10 px-3 py-1.5 rounded-full cursor-pointer hover:bg-sky-500/20"
+            className="font-medium text-sm text-stone-900 bg-sky-400 hover:bg-sky-300 rounded-lg px-4 py-2 cursor-pointer"
           >
             {showHow ? 'Hide how' : 'How I built this'}
           </button>

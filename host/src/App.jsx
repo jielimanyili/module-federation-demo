@@ -4,6 +4,7 @@ import ErrorBoundary from './ErrorBoundary';
 import useRemoteHealth from './useRemoteHealth';
 import { loadRemoteModule } from './loadRemote';
 import useUser from './useUser';
+import ArchitectureDiagram from './ArchitectureDiagram';
 
 const REMOTES = process.env.REMOTES_REGISTRY;
 
@@ -162,6 +163,7 @@ function Home({ user }) {
   return (
     <div>
       <h2 className="text-2xl font-semibold text-slate-50">Home</h2>
+      <ArchitectureDiagram />
       <p>Loaded at runtime from separate origins:</p>
       <Remote>
         <RemoteButton label="Button from remote-a" onClick={() => console.log('clicked')} />

@@ -107,27 +107,21 @@ function HowItWasBuilt() {
     { t: 'Webpack gotchas', d: 'concatenateModules: false + mangle: false — else the shared-module runtime silently breaks.' },
   ];
   return (
-    <section className="border border-slate-800 rounded-xl my-3.5 bg-[#11192c] shadow-2xl overflow-hidden">
-      <div className={CARD_HEADER}>
-        <span className="font-semibold">How I built this</span>
-        <span className={BADGE_NEUTRAL}>7 decisions</span>
-      </div>
-      <div className="p-4 grid grid-cols-1 md:grid-cols-2 gap-3">
-        {items.map((it, i) => (
-          <div key={it.t} className="rounded-lg border border-slate-800 bg-[#0b101d] p-3">
-            <div className="text-sm font-semibold text-slate-50">{i + 1}. {it.t}</div>
-            <p className="mt-1 text-xs leading-relaxed text-slate-400">{it.d}</p>
-          </div>
-        ))}
-      </div>
-      <div className="px-4 pb-4 text-xs text-slate-400">
+    <div className="space-y-3">
+      {items.map((it, i) => (
+        <div key={it.t} className="rounded-lg border border-slate-800 bg-[#0b101d] p-3">
+          <div className="text-sm font-semibold text-slate-50">{i + 1}. {it.t}</div>
+          <p className="mt-1 text-xs leading-relaxed text-slate-400">{it.d}</p>
+        </div>
+      ))}
+      <div className="text-xs text-slate-400">
         Repo:{' '}
         <a href="https://github.com/jielimanyili/module-federation-demo" target="_blank" rel="noreferrer" className="text-sky-400 underline">
           github.com/jielimanyili/module-federation-demo
         </a>
         {' · '}Decisions: <code className={CODE}>docs/adr/</code> (0001–0007)
       </div>
-    </section>
+    </div>
   );
 }
 
@@ -230,7 +224,6 @@ export default function App() {
         })}
       </nav>
       <main className="p-5 bg-[#0d1322]">
-        {showHow && <HowItWasBuilt />}
         <Routes>
           {/* Deep links mount a remote per route — see DESIGN.md §3. */}
           <Route path="/" element={<Home user={user} />} />
@@ -253,6 +246,35 @@ export default function App() {
           <Route path="/skew" element={<VersionSkewDemo />} />
         </Routes>
       </main>
+
+      {/* Slide-in drawer (right -> left) */}
+      <div
+        onClick={() => setShowHow(false)}
+        className={`fixed inset-0 z-40 bg-black/50 transition-opacity duration-300 ${showHow ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
+      />
+      <aside
+        role="dialog"
+        aria-modal="true"
+        aria-label="How I built this"
+        className={`fixed inset-y-0 right-0 z-50 w-full max-w-md bg-[#0d1322] border-l border-slate-800 shadow-2xl transition-transform duration-300 ease-out flex flex-col ${showHow ? 'translate-x-0' : 'translate-x-full'}`}
+      >
+        <div className="flex items-center justify-between px-5 py-3.5 border-b border-slate-800 bg-[#0b101d] shrink-0">
+          <div>
+            <div className="font-semibold text-slate-50">How I built this</div>
+            <div className="font-mono text-[0.7em] text-slate-400 mt-0.5">7 decisions</div>
+          </div>
+          <button
+            onClick={() => setShowHow(false)}
+            aria-label="Close"
+            className="text-slate-400 hover:text-slate-100 text-xl leading-none px-2 py-1 rounded cursor-pointer"
+          >
+            ✕
+          </button>
+        </div>
+        <div className="p-5 overflow-y-auto flex-1">
+          <HowItWasBuilt />
+        </div>
+      </aside>
     </BrowserRouter>
   );
 }

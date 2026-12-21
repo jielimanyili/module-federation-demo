@@ -106,10 +106,16 @@ The demo shows #1 and #2 (props into remotes + a `CustomEvent` example).
 
 | File | Treatment |
 |---|---|
-| `remoteEntry.js` | `Cache-Control: no-cache` + CloudFront cache policy TTL 0 |
+| `remoteEntry.js?v=<commit>` | `Cache-Control: public, max-age=31536000, immutable` + query-string cache key |
 | `version.json` | `Cache-Control: no-cache` + CloudFront cache policy TTL 0 |
 | `index.html` | `Cache-Control: no-cache` + CloudFront cache policy TTL 0 |
 | `main.<hash>.js` + chunks | immutable (content-hashed URLs, default TTL) |
+
+`remoteEntry.js` is cache-busted with `?v=<commit>` — the git SHA baked into
+`version.json` by `write-version-json.mjs`. A new commit is a new URL, so the
+browser/CloudFront cache it as immutable for a year instead of revalidating.
+`version.json` stays `no-cache` because it is the fresh *pointer* the host reads
+to learn which commit to load.
 
 ### Advanced pattern 1 — versioned remote URLs
 

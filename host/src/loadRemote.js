@@ -55,10 +55,14 @@ async function getManifest(id) {
 // Loads (once) a remote's remoteEntry.js and returns its container. Deduped so
 // concurrent imports of the same remote share one script load — executing
 // remoteEntry.js twice would reset the container's share scope and break sharing.
-async function loadContainer(id, baseUrl) {
+async function loadContainer(id, baseUrl, commit) {
   if (window[id]) return window[id];
   if (!scriptPromises[id]) {
-    scriptPromises[id] = loadScript(`${baseUrl}/remoteEntry.js`).then(() => {
+    // ?v=<commit> turns remoteEntry.js into an immutable-per-commit URL, so a new
+    // deploy is a new URL (no revalidation). CloudFront keys the cache on the query
+    // string; 'unknown' (no git) falls back to the bare URL.
+    const bust = commit && commit !== 'unknown' ? `?v=${commit}` : '';
+    scriptPromises[id] = loadScript(`${baseUrl}/remoteEntry.js${bust}`).then(() => {
       if (!window[id]) throw new Error(`Container "${id}" not found after loading remoteEntry.js`);
       return window[id];
     });
@@ -96,9 +100,9 @@ export async function loadRemoteModule(id, modulePath) {
   const reg = registry.find((r) => r.id === id);
   if (!reg) throw new Error(`Remote "${id}" is not in the registry`);
 
-  await getManifest(id); // version check (also warms the manifest cache)
+  const manifest = await getManifest(id); // version check + cache-buster
 
-  const container = await loadContainer(id, reg.baseUrl);
+  const container = await loadContainer(id, reg.baseUrl, manifest.commit);
   await initContainer(id, container);
 
   const factory = await container.get(modulePath);

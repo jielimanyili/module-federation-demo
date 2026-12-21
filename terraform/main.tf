@@ -145,6 +145,58 @@ resource "aws_cloudfront_response_headers_policy" "no_cache" {
   }
 }
 
+# ---- Versioned remoteEntry.js (?v=<commit>) ----
+# remoteEntry.js is a fixed name but its content changes every deploy. Instead of
+# no-cache revalidation, we append ?v=<commit> (git SHA) and cache the versioned
+# URL for a year: a new commit is a new URL, so it's immutable per version.
+
+resource "aws_cloudfront_cache_policy" "versioned_entry" {
+  name        = "${var.project}-versioned-entry"
+  comment     = "Long TTL + query string in cache key for remoteEntry.js?v=<commit>"
+  min_ttl     = 0
+  default_ttl = 31536000
+  max_ttl     = 31536000
+
+  parameters_in_cache_key_and_forwarded_to_origin {
+    cookies_config {
+      cookie_behavior = "none"
+    }
+    headers_config {
+      header_behavior = "none"
+    }
+    query_strings_config {
+      query_string_behavior = "all"
+    }
+  }
+}
+
+resource "aws_cloudfront_response_headers_policy" "versioned_entry" {
+  name    = "${var.project}-versioned-entry"
+  comment = "Cache-Control: immutable + CORS for versioned remoteEntry.js"
+
+  cors_config {
+    access_control_allow_credentials = false
+    access_control_allow_headers {
+      items = ["*"]
+    }
+    access_control_allow_methods {
+      items = ["GET", "HEAD", "OPTIONS"]
+    }
+    access_control_allow_origins {
+      items = ["*"]
+    }
+    origin_override = true
+  }
+
+  custom_headers_config {
+    items {
+      header   = "Cache-Control"
+      value    = "public, max-age=31536000, immutable"
+      override = true
+    }
+  }
+}
+
 # ---- CloudFront distributions (one per app) ----
 
 resource "aws_cloudfront_distribution" "app" {
@@ -179,16 +231,16 @@ resource "aws_cloudfront_distribution" "app" {
     compress    = true
   }
 
-  # remoteEntry.js — the fixed-name manifest the host fetches. Must never be
-  # served stale, or the host loads an old remote version.
+  # remoteEntry.js — the fixed-name manifest the host fetches as
+  # remoteEntry.js?v=<commit>. Versioned in the URL, so it's immutable per commit.
   ordered_cache_behavior {
     path_pattern               = "/remoteEntry.js"
     allowed_methods            = ["GET", "HEAD"]
     cached_methods             = ["GET", "HEAD"]
     target_origin_id           = "s3-${each.value}"
     viewer_protocol_policy     = "redirect-to-https"
-    cache_policy_id            = aws_cloudfront_cache_policy.no_cache.id
-    response_headers_policy_id = aws_cloudfront_response_headers_policy.no_cache.id
+    cache_policy_id            = aws_cloudfront_cache_policy.versioned_entry.id
+    response_headers_policy_id = aws_cloudfront_response_headers_policy.versioned_entry.id
     compress                   = true
   }
 

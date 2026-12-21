@@ -41,10 +41,13 @@ the *base URL* static.
 - **Skew is a warn, not a block** — the loader compares the manifest's `react`
   major against the host's and `console.warn`s, but still loads the remote.
 
-**Deferred (not blocking):** `?v=<version>` cache-busting. It requires a
-CloudFront `query_string = true` cache-key change; the two-tier cache (no-cache
-on `remoteEntry.js`) already handles freshness today. Rollback = redeploy from
-git (single version per remote; no versioned prefixes).
+**Amendment (2026-12-20):** the deferred `?v=<version>` cache-buster is now
+implemented. `remoteEntry.js` is fetched as `remoteEntry.js?v=<commit>` — the
+git SHA baked into `version.json` by `write-version-json.mjs` — and cached as
+immutable per commit (`Cache-Control: public, max-age=31536000, immutable`, with
+the query string in CloudFront's cache key). `version.json` stays `no-cache` as
+the fresh pointer the host reads to learn *which* commit to load. Rollback =
+redeploy from git (single version per remote; no versioned prefixes).
 
 ## Consequences
 

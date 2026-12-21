@@ -107,6 +107,7 @@ The demo shows #1 and #2 (props into remotes + a `CustomEvent` example).
 | File | Treatment |
 |---|---|
 | `remoteEntry.js` | `Cache-Control: no-cache` + CloudFront cache policy TTL 0 |
+| `version.json` | `Cache-Control: no-cache` + CloudFront cache policy TTL 0 |
 | `index.html` | `Cache-Control: no-cache` + CloudFront cache policy TTL 0 |
 | `main.<hash>.js` + chunks | immutable (content-hashed URLs, default TTL) |
 

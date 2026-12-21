@@ -43,11 +43,11 @@ resource "aws_s3_bucket_public_access_block" "app" {
 # ---- CloudFront Origin Access Control (private buckets, CloudFront-only read) ----
 
 resource "aws_cloudfront_origin_access_control" "app" {
-  for_each                           = local.apps
-  name                               = "${var.project}-oac-${each.value}"
-  origin_access_control_origin_type  = "s3"
-  signing_behavior                   = "always"
-  signing_protocol                   = "sigv4"
+  for_each                          = local.apps
+  name                              = "${var.project}-oac-${each.value}"
+  origin_access_control_origin_type = "s3"
+  signing_behavior                  = "always"
+  signing_protocol                  = "sigv4"
 }
 
 data "aws_iam_policy_document" "cloudfront_read" {
@@ -182,26 +182,40 @@ resource "aws_cloudfront_distribution" "app" {
   # remoteEntry.js — the fixed-name manifest the host fetches. Must never be
   # served stale, or the host loads an old remote version.
   ordered_cache_behavior {
-    path_pattern             = "/remoteEntry.js"
-    allowed_methods          = ["GET", "HEAD"]
-    cached_methods           = ["GET", "HEAD"]
-    target_origin_id         = "s3-${each.value}"
-    viewer_protocol_policy   = "redirect-to-https"
-    cache_policy_id          = aws_cloudfront_cache_policy.no_cache.id
+    path_pattern               = "/remoteEntry.js"
+    allowed_methods            = ["GET", "HEAD"]
+    cached_methods             = ["GET", "HEAD"]
+    target_origin_id           = "s3-${each.value}"
+    viewer_protocol_policy     = "redirect-to-https"
+    cache_policy_id            = aws_cloudfront_cache_policy.no_cache.id
     response_headers_policy_id = aws_cloudfront_response_headers_policy.no_cache.id
-    compress                 = true
+    compress                   = true
   }
 
   # index.html — points at the hashed main.<hash>.js, so it must also be fresh.
   ordered_cache_behavior {
-    path_pattern             = "/index.html"
-    allowed_methods          = ["GET", "HEAD"]
-    cached_methods           = ["GET", "HEAD"]
-    target_origin_id         = "s3-${each.value}"
-    viewer_protocol_policy   = "redirect-to-https"
-    cache_policy_id          = aws_cloudfront_cache_policy.no_cache.id
+    path_pattern               = "/index.html"
+    allowed_methods            = ["GET", "HEAD"]
+    cached_methods             = ["GET", "HEAD"]
+    target_origin_id           = "s3-${each.value}"
+    viewer_protocol_policy     = "redirect-to-https"
+    cache_policy_id            = aws_cloudfront_cache_policy.no_cache.id
     response_headers_policy_id = aws_cloudfront_response_headers_policy.no_cache.id
-    compress                 = true
+    compress                   = true
+  }
+
+  # version.json — the runtime manifest the host fetches to discover a remote's
+  # version + React contract. Must never be served stale, or the host reads an
+  # out-of-date pointer.
+  ordered_cache_behavior {
+    path_pattern               = "/version.json"
+    allowed_methods            = ["GET", "HEAD"]
+    cached_methods             = ["GET", "HEAD"]
+    target_origin_id           = "s3-${each.value}"
+    viewer_protocol_policy     = "redirect-to-https"
+    cache_policy_id            = aws_cloudfront_cache_policy.no_cache.id
+    response_headers_policy_id = aws_cloudfront_response_headers_policy.no_cache.id
+    compress                   = true
   }
 
   restrictions {

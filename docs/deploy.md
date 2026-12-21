@@ -1,6 +1,6 @@
 # Deploy & CI/CD
 
-How to build and deploy the three apps to AWS (S3 + CloudFront), and how to use
+How to build and deploy the four apps to AWS (S3 + CloudFront), and how to use
 Terraform for the infrastructure.
 
 ## Prerequisites
@@ -21,8 +21,8 @@ URLs, which only exist *after* Terraform creates the distributions.
 cd terraform
 terraform init                 # once: downloads the AWS provider
 terraform plan                 # preview the changes
-terraform apply -auto-approve  # create S3 + CloudFront + OAC + CORS + no-cache
-terraform output               # host_url, remote_a_url, remote_b_url, s3_buckets
+terraform apply -auto-approve  # create S3 + CloudFront + OAC + CORS + cache policies
+terraform output               # host_url, remote_a_url, remote_b_url, remote_react18_url, s3_buckets
 ```
 
 **Terraform variables** (`terraform/variables.tf`):
@@ -40,26 +40,33 @@ S3 backend (`terraform { backend "s3" { … } }`) and lock with DynamoDB.
 ### Phase 2 — build + upload
 
 ```bash
-# Build each remote with its PUBLIC_PATH (content-hashed filenames).
-(cd remote-a && PUBLIC_PATH='https://<remote-a>.cloudfront.net/' npm run build)
-(cd remote-b && PUBLIC_PATH='https://<remote-b>.cloudfront.net/' npm run build)
+# Build each remote with its PUBLIC_PATH (content-hashed filenames), then write
+# its version.json (version + react + git commit SHA) into dist/.
+(cd remote-a       && PUBLIC_PATH='https://<remote-a>.cloudfront.net/'       npm run build && node ../scripts/write-version-json.mjs . dist)
+(cd remote-b       && PUBLIC_PATH='https://<remote-b>.cloudfront.net/'       npm run build && node ../scripts/write-version-json.mjs . dist)
+(cd remote-react18 && PUBLIC_PATH='https://<remote-react18>.cloudfront.net/' npm run build && node ../scripts/write-version-json.mjs . dist)
 
-# The host needs the remote entry URLs baked into its bundle.
+# The host bakes the remote base URLs (stable identity) into its registry; the
+# version comes from each remote's version.json at runtime.
 (cd host \
   && PUBLIC_PATH='https://<host>.cloudfront.net/' \
-  && REMOTE_A_URL='remoteA@https://<remote-a>.cloudfront.net/remoteEntry.js' \
-  && REMOTE_B_URL='remoteB@https://<remote-b>.cloudfront.net/remoteEntry.js' \
-  && npm run build)
+  REMOTE_A_BASE='https://<remote-a>.cloudfront.net' \
+  REMOTE_B_BASE='https://<remote-b>.cloudfront.net' \
+  REMOTE_REACT18_BASE='https://<remote-react18>.cloudfront.net' \
+  npm run build \
+  && node ../scripts/write-version-json.mjs . dist)
 
 # Upload (--delete removes orphaned chunks from previous builds).
-aws s3 sync remote-a/dist s3://<bucket-a>    --profile mf-demo --delete
-aws s3 sync remote-b/dist s3://<bucket-b>    --profile mf-demo --delete
-aws s3 sync host/dist   s3://<bucket-host>   --profile mf-demo --delete
+aws s3 sync remote-a/dist       s3://<bucket-a>       --profile mf-demo --delete
+aws s3 sync remote-b/dist       s3://<bucket-b>       --profile mf-demo --delete
+aws s3 sync remote-react18/dist s3://<bucket-react18> --profile mf-demo --delete
+aws s3 sync host/dist           s3://<bucket-host>    --profile mf-demo --delete
 ```
 
-**No CloudFront invalidation needed** — `remoteEntry.js` + `index.html` are
-`Cache-Control: no-cache` (cache policy TTL 0), and everything else is
-content-hashed (immutable).
+**No CloudFront invalidation needed** — `remoteEntry.js` is fetched as
+`remoteEntry.js?v=<commit>` (immutable per commit; a new commit is a new URL),
+`version.json` + `index.html` are `Cache-Control: no-cache`, and everything else
+is content-hashed (immutable).
 
 ## One command: `./deploy.sh`
 
@@ -91,5 +98,5 @@ Terraform + AWS CLI, (3) run `terraform apply`, (4) build + sync (same steps as
 
 - `optimization.concatenateModules: false` + terser `mangle: false` — see
   ARCHITECTURE.md ("Production build"), or the page silently renders blank.
-- `remoteEntry.js` keeps a **fixed name**; everything else is content-hashed.
+- `remoteEntry.js` keeps a **fixed name** (cache-busted with `?v=<commit>`); everything else is content-hashed.
 - `eager: true` on shared React (deferred chunks aren't emitted by this webpack).

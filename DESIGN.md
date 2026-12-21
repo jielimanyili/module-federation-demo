@@ -2,9 +2,9 @@
 
 ## Goals
 
-- Prove the full MF setup: host + 2 remotes, cross-origin, deployed.
+- Prove the full MF setup: host + 3 remotes, cross-origin, deployed.
 - Demonstrate the *production* considerations, not just the happy path:
-  deep-linking, pitfalls, state management, and version skew (documented §2).
+  deep-linking, pitfalls, state management, and version skew (deployed live §2).
 
 ## Non-goals
 
@@ -97,12 +97,12 @@ The demo shows #1 and #2 (props into remotes + a `CustomEvent` example).
 
 ### The problem
 
-`remoteEntry.js` has a **fixed name** (the host's webpack config references
-`remoteA@…/remoteEntry.js`), but its **content changes every deploy**. Same URL
-+ new content = stale cache. Every other file is content-hashed and immutable —
-`remoteEntry.js` (and `index.html`) are the only mutable files.
+`remoteEntry.js` has a **fixed name**, but its **content changes every deploy**.
+Same URL + new content = stale cache. Every other file is content-hashed and
+immutable. The mutable files — `remoteEntry.js`, `version.json`, `index.html` —
+need explicit cache handling (below).
 
-### Two-tier cache (implemented in `terraform/main.tf`)
+### Cache strategy (implemented in `terraform/main.tf`)
 
 | File | Treatment |
 |---|---|
@@ -130,7 +130,7 @@ URL**, so there is never staleness — no invalidation, no revalidation.
 ### Advanced pattern 2 — dynamic remotes / runtime manifest — **now implemented** (ADR-0007)
 
 Don't hardcode remote URLs in the webpack config. Instead each app ships a
-self-describing **`version.json`** (`{ version, name, id, react }`), and the host
+self-describing **`version.json`** (`{ version, name, id, react, commit }`), and the host
 resolves the *version* at runtime while keeping the *base URL* static:
 
 ```js
@@ -138,7 +138,7 @@ resolves the *version* at runtime while keeping the *base URL* static:
 export async function loadRemoteModule(id, modulePath) {
   const { baseUrl } = registry.find((r) => r.id === id);
   const manifest = await (await fetch(`${baseUrl}/version.json`)).json(); // { react, ... }
-  if (!window[id]) await loadScript(`${baseUrl}/remoteEntry.js`);
+  if (!window[id]) await loadScript(`${baseUrl}/remoteEntry.js?v=${manifest.commit}`);
   await __webpack_require__.I('default');                       // init host share scope
   await window[id].init(__webpack_require__.S.default);         // join the singleton
   const factory = await window[id].get(modulePath);

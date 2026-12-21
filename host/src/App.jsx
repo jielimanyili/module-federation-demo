@@ -104,7 +104,7 @@ function RegressionCard() {
     <section style={cardStyle}>
       <div style={headerStyle}>
         <span style={titleStyle}>Remote React 18 — Legacy API</span>
-        <span style={badgeStyle}>⚠️ React 19</span>
+        <span style={badgeStyle}>⚠️ running React {process.env.REACT_VERSION}</span>
       </div>
       <div style={{ padding: 14 }}>
         <p style={{ margin: 0, color: '#d6d3d1' }}>
